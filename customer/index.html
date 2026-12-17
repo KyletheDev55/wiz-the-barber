@@ -1,0 +1,590 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiz the Barber — Los Angeles</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#C8A45D',
+        'gold-soft': '#E8C177',
+        'gold-deep': '#775A1A',
+        'matte-black': '#131316',
+        'charcoal': '#1F1F22',
+        'charcoal-high': '#2A2A2D',
+        'warm-white': '#FAF8F5',
+        'success': '#2E7D52',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3E5',
+        'on-success-container': '#144229',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#683D04',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FAF8F5',
+        'light-primary-container': '#2A2A2D',
+        'light-on-primary-container': '#E4E1E5',
+        'light-secondary': '#775A1A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5E6C4',
+        'light-on-secondary-container': '#402D00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#E8E3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F0EA',
+        'light-surface-container': '#EDE8E0',
+        'light-surface-container-high': '#E4DFD6',
+        'light-surface-container-highest': '#DAD4CA',
+        'light-on-surface': '#1B1B1E',
+        'light-on-surface-variant': '#47464B',
+        'light-outline': '#77767B',
+        'light-outline-variant': '#D4CFC7',
+        'dark-primary': '#E4E1E5',
+        'dark-on-primary': '#18181B',
+        'dark-primary-container': '#2A2A2D',
+        'dark-on-primary-container': '#E4E1E5',
+        'dark-secondary': '#E8C177',
+        'dark-on-secondary': '#261900',
+        'dark-secondary-container': '#5C4202',
+        'dark-on-secondary-container': '#FFDEA3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E1E5',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#0E0E11',
+        'dark-surface-bright': '#2A2A2D',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#2A2A2D',
+        'dark-surface-container-highest': '#353437',
+        'dark-on-surface': '#E4E1E5',
+        'dark-on-surface-variant': '#C8C5CB',
+        'dark-outline': '#919095',
+        'dark-outline-variant': '#353437',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Customer Navigation Shell -->
+    <header class="sticky top-0 z-40 bg-matte-black text-warm-white border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="index.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-9 h-9 rounded border border-gold flex items-center justify-center text-gold-soft">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">content_cut</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white leading-none">Wiz</span>
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft tracking-widest uppercase">The Barber</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="index.html" class="font-body text-label-lg text-gold-soft border-b border-gold-soft pb-1" aria-current="page">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="about.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <a href="services.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Services</span>
+          </a>
+          <a href="booking.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Book Appointment</span>
+          </a>
+          <a href="contact.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Contact</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary-gold -->
+          <a href="booking.html" data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-dark-outline-variant text-warm-white hover:bg-charcoal">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Drawer -->
+      <div id="mobile-menu" hidden class="md:hidden bg-charcoal border-t border-dark-outline-variant px-gutter-lg py-gutter-md">
+        <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-md">
+          <a href="index.html" class="font-body text-label-lg text-gold-soft">Home</a>
+          <a href="about.html" class="font-body text-label-lg text-dark-on-surface">About</a>
+          <a href="services.html" class="font-body text-label-lg text-dark-on-surface">Services</a>
+          <a href="booking.html" class="font-body text-label-lg text-dark-on-surface">Book Appointment</a>
+          <a href="contact.html" class="font-body text-label-lg text-dark-on-surface">Contact</a>
+          <a href="booking.html" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-dark-secondary text-dark-on-secondary font-body text-label-lg">Book with Wiz</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="bg-matte-black text-warm-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-gutter-lg py-section lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg z-10">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft tracking-widest uppercase">
+              Sunset Blvd, Los Angeles · Wiz the Barber
+            </span>
+            <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-warm-white text-balance">
+              Precision haircuts, loc retwists, and color in Los Angeles.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+              With over a decade of professional experience, Wiz the Barber delivers clean, respectful, and punctual grooming for all hair textures—with flexible late hours and house calls available.
+            </p>
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+              <!-- COMPONENT: button-primary-gold -->
+              <a href="booking.html" data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+              </a>
+
+              <a href="services.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded border border-dark-outline-variant text-warm-white hover:border-gold-soft hover:text-gold-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">View Services</span>
+              </a>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-lg pt-gutter-lg border-t border-dark-outline-variant max-w-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-gold-soft tabular-nums">10+</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Years Experience</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-gold-soft tabular-nums">5.0</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">981 Reviews</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-gold-soft tabular-nums">1k+</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Clients Booked</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-lg overflow-hidden border border-dark-outline-variant bg-charcoal">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYOIwabL4zWP4aJxEmMBGFzGDq4O4PCeKHA5zLO1KugsjuFwnKT85ugnH9aXj-pPU7Gq27J3Ur-VzkykhuaUaa4tP9JCQL2up9rxwA2mqIstMEnhRGd2lg7D-MXEzmqO2lwMTOIxon2wi0mX_keqRxrkijb4uTgKT7OTe_RjWeABICP72-U6q03Xfd004xx4t9nwHbdDCvyA2btBKcnFmnM6kKyc45WAvmbmCMZm8VnIaxBEHzwLpcyZiO" alt="Wiz the Barber grooming studio in Los Angeles" class="w-full aspect-[16/10] object-cover">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Services Section -->
+      <section id="services" class="bg-light-surface py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase tracking-widest">Top Services</span>
+              <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
+                Featured Grooming Services
+              </h2>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
+              Most-booked appointments with Wiz the Barber—from crisp line ups and men&#39;s cuts to full wash and retwist sessions.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-gold">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Line Up</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">30 min · #1 Booked</p>
+                </div>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$40</span>
+              </header>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Quick but precise cleanup service to keep you looking sharp between full haircuts. Includes crisp lines.
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <a href="booking.html?service=Line%20Up" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-gold">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Men&#39;s Cut</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">30 min · 5.0 ★ (452)</p>
+                </div>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$60</span>
+              </header>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  More than just a haircut — this is a detailed grooming experience tailored to your style and head shape.
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <a href="booking.html?service=Men%27s%20Cut" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+                </a>
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary">#2 Booked</span>
+              </footer>
+            </article>
+
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-gold">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Men&#39;s Cut and Beard Trim</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">45 min · 5.0 ★ (28)</p>
+                </div>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$70</span>
+              </header>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Complete grooming service including a precision haircut and detailed beard shaping.
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <a href="booking.html?service=Men%27s%20Cut%20and%20Beard%20Trim" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- About the Barber Section -->
+      <section id="about" class="bg-light-surface-container-low py-section border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5">
+            <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-charcoal">
+              <img src="../assets/hero%20img%202.jpg" alt="Wiz the Barber in his Los Angeles studio" class="w-full aspect-[3/4] object-cover">
+            </div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase tracking-widest">About Wiz</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+              Wiz the Barber — Precision for every texture.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              With over a decade of professional experience, I specialize in precision haircuts for all textures, detailed loc retwists, and color services including bleach and tone. I take pride in providing a clean, respectful, and punctual experience for every client.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm">
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-secondary text-title-lg" aria-hidden="true">verified</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Direct Booking</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Book with Wiz directly—no account required.</span>
+                </div>
+              </div>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-secondary text-title-lg" aria-hidden="true">schedule</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Late &amp; Weekend Hours</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Open 7 days a week, until 10 PM Tue–Fri.</span>
+                </div>
+              </div>
+            </div>
+            <div class="pt-gutter-xs">
+              <a href="booking.html" class="inline-flex items-center gap-gutter-sm font-body text-label-lg text-light-secondary hover:underline">
+                <span data-design-text-token="label-lg">Book with Wiz</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Haircut Gallery Section -->
+      <section class="bg-matte-black text-warm-white py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft uppercase tracking-widest">Portfolio</span>
+              <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-warm-white">
+                Recent Studio Work
+              </h2>
+            </div>
+            <a href="booking.html" class="inline-flex items-center gap-gutter-sm font-body text-label-lg text-gold-soft hover:underline">
+              <span data-design-text-token="label-lg">Book with Wiz</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <figure class="rounded-md overflow-hidden border border-dark-outline-variant bg-charcoal flex flex-col">
+              <img src="../assets/Line%20Up.jpg" alt="Wiz the Barber portfolio cut" class="w-full aspect-[4/3] object-cover">
+              <figcaption class="p-gutter-md flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Men&#39;s Cut &amp; Line Up</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-soft">30 min</span>
+              </figcaption>
+            </figure>
+
+            <figure class="rounded-md overflow-hidden border border-dark-outline-variant bg-charcoal flex flex-col">
+              <img src="../assets/Men%27s%20Cut.jpg" alt="Taper Edge haircut showcase" class="w-full aspect-[4/3] object-cover">
+              <figcaption class="p-gutter-md flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Taper Edge</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-soft">30 min</span>
+              </figcaption>
+            </figure>
+
+            <figure class="rounded-md overflow-hidden border border-dark-outline-variant bg-charcoal flex flex-col">
+              <img src="../assets/Cut%20n%20Beard%20Trim.jpg" alt="Men&#39;s Cut and Beard Trim showcase" class="w-full aspect-[4/3] object-cover">
+              <figcaption class="p-gutter-md flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Men&#39;s Cut &amp; Beard Trim</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-soft">45 min</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials Section (Real StyleSeat Rating & Review) -->
+      <section class="bg-light-surface py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase tracking-widest">Verified Client Feedback</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
+              5.0 Rating Across 981 Reviews
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-1 text-light-secondary" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  &#34;Loc wash and retwist — I brought my 17 year-old son in for services with Wiz and the experience was top-notch.&#34;
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Ashton B.</span>
+                <span data-design-text-token="label-sm" class="block font-body text-label-sm text-light-on-surface-variant">Verified Wash &amp; Retwist Client</span>
+              </footer>
+            </article>
+
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-1 text-light-secondary" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  5.0 out of 5.0 average rating across 452 verified Men&#39;s Cut appointments in Los Angeles.
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Men&#39;s Cut · 5.0 ★</span>
+                <span data-design-text-token="label-sm" class="block font-body text-label-sm text-light-on-surface-variant">452 Verified Reviews</span>
+              </footer>
+            </article>
+
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-1 text-light-secondary" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  5.0 out of 5.0 average rating across 124 Kid&#39;s Cut (17 &amp; Younger) appointments—patient and kid-friendly.
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Kid&#39;s Cut · 5.0 ★</span>
+                <span data-design-text-token="label-sm" class="block font-body text-label-sm text-light-on-surface-variant">124 Verified Reviews</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hours, Location & CTA Banner -->
+      <section id="contact" class="bg-light-surface-container-low py-section border-t border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase tracking-widest">Hours of Operation</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Visit Wiz the Barber</h2>
+            <dl class="divide-y divide-light-outline-variant border-y border-light-outline-variant">
+              <div class="py-2.5 flex items-center justify-between">
+                <dt class="font-body text-body-md text-light-on-surface">Sunday</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">12:00 PM – 7:00 PM</dd>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <dt class="font-body text-body-md text-light-on-surface">Monday</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10:00 AM – 7:00 PM</dd>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <dt class="font-body text-body-md text-light-on-surface">Tuesday – Friday</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10:00 AM – 10:00 PM</dd>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <dt class="font-body text-body-md text-light-on-surface">Saturday</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10:00 AM – 8:30 PM</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="lg:col-span-7 rounded-md bg-matte-black text-warm-white p-gutter-xl flex flex-col justify-between gap-gutter-lg border border-dark-outline-variant">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft uppercase">Location</span>
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-warm-white">6370 W Sunset Blvd #711<br>Los Angeles, CA 90028</p>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft uppercase">Direct Text / Phone</span>
+                <p data-design-text-token="mono-md" class="font-mono text-mono-md text-warm-white tabular-nums">(713) 566-1503</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Grand Wishes LLC · Los Angeles</p>
+              </div>
+            </div>
+            <div class="pt-gutter-md border-t border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Ready for your next cut?</span>
+              <a href="booking.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-matte-black text-dark-on-surface-variant border-t border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Wiz the Barber</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">© 2026 Wiz the Barber · 6370 W Sunset Blvd #711, Los Angeles, CA.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#instagram" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Instagram</a>
+          <a href="#tiktok" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">TikTok</a>
+          <a href="#google-maps" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Directions</a>
+          <a href="../barber/login.html" class="font-body text-label-sm text-dark-on-surface-variant hover:text-gold-soft transition-colors">Barber Login</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.hasAttribute('hidden');
+        if (isHidden) {
+          mobileMenu.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          mobileMenu.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>
