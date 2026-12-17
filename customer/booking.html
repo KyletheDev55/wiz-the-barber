@@ -331,27 +331,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
 
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-gutter-sm" id="date-list">
-                <button type="button" data-date="Thu, Dec 17" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                <button type="button" data-date="Thu, Dec 17" data-date-value="2026-12-17" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Thu</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 17</span>
                 </button>
-                <button type="button" data-date="Fri, Dec 18" class="date-option selected rounded-md border-2 border-light-secondary bg-light-secondary-container py-3 px-2 flex flex-col items-center gap-1 transition-colors">
+                <button type="button" data-date="Fri, Dec 18" data-date-value="2026-12-18" class="date-option selected rounded-md border-2 border-light-secondary bg-light-secondary-container py-3 px-2 flex flex-col items-center gap-1 transition-colors">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-secondary-container">Fri</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-secondary-container tabular-nums">Dec 18</span>
                 </button>
-                <button type="button" data-date="Sat, Dec 19" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                <button type="button" data-date="Sat, Dec 19" data-date-value="2026-12-19" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Sat</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 19</span>
                 </button>
-                <button type="button" data-date="Sun, Dec 20" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                <button type="button" data-date="Sun, Dec 20" data-date-value="2026-12-20" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Sun</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 20</span>
                 </button>
-                <button type="button" data-date="Mon, Dec 21" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                <button type="button" data-date="Mon, Dec 21" data-date-value="2026-12-21" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Mon</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 21</span>
                 </button>
-                <button type="button" data-date="Tue, Dec 22" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                <button type="button" data-date="Tue, Dec 22" data-date-value="2026-12-22" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Tue</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 22</span>
                 </button>
@@ -394,13 +394,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <!-- COMPONENT: input-field-text -->
                 <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs sm:col-span-2">
                   <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Full name</span>
-                  <input id="guest-name" type="text" placeholder="e.g. Jordan Ellis" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                  <input id="guest-name" type="text" required placeholder="e.g. Jordan Ellis" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
                 </label>
 
                 <!-- COMPONENT: input-field-text -->
                 <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
                   <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Phone number</span>
-                  <input id="guest-phone" type="tel" inputmode="numeric" placeholder="(323) 555-0148" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                  <input id="guest-phone" type="tel" required inputmode="numeric" placeholder="(323) 555-0148" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
                   <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">For appointment reminders</span>
                 </label>
 
@@ -460,6 +460,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
                   <span data-design-text-token="label-lg" class="font-body text-label-lg">Continue to Payment</span>
                 </button>
+                <p id="booking-feedback" role="status" aria-live="polite" hidden class="font-body text-body-md text-center"></p>
                 <p data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant text-center">
                   Non-refundable deposit required · 24-hour cancellation notice (50% late cancel / 100% no-show fee).
                 </p>
@@ -537,11 +538,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     document.querySelectorAll('.date-option').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.date-option').forEach((el) => {
+          el.classList.remove('selected');
           el.classList.remove('border-2', 'border-light-secondary', 'bg-light-secondary-container');
           el.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
         });
         btn.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
         btn.classList.add('border-2', 'border-light-secondary', 'bg-light-secondary-container');
+        btn.classList.add('selected');
         summaryDate.textContent = btn.dataset.date;
       });
     });
@@ -549,13 +552,76 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     document.querySelectorAll('.time-option').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.time-option').forEach((el) => {
+          el.classList.remove('selected');
           el.classList.remove('border-2', 'border-light-secondary', 'bg-light-secondary-container', 'text-light-on-secondary-container');
           el.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest', 'text-light-on-surface');
         });
         btn.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest', 'text-light-on-surface');
         btn.classList.add('border-2', 'border-light-secondary', 'bg-light-secondary-container', 'text-light-on-secondary-container');
+        btn.classList.add('selected');
         summaryTime.textContent = btn.dataset.time;
       });
+    });
+
+    const appointmentButton = document.getElementById('continue-payment-btn');
+    const bookingFeedback = document.getElementById('booking-feedback');
+    const guestName = document.getElementById('guest-name');
+    const guestPhone = document.getElementById('guest-phone');
+    const guestEmail = document.getElementById('guest-email');
+    const supabaseFunctionUrl = 'https://hwgibdllpiqofgsuzldc.supabase.co/functions/v1/create-appointment';
+    const supabasePublishableKey = 'sb_publishable_VH1BXXpEjVNOrLupINlm1A_x7qZfJPy';
+
+    appointmentButton.addEventListener('click', async () => {
+      if (!guestName.reportValidity() || !guestPhone.reportValidity() || !guestEmail.reportValidity()) return;
+
+      const selectedService = document.querySelector('.service-option.selected');
+      const selectedDate = document.querySelector('.date-option.selected');
+      const selectedTime = document.querySelector('.time-option.selected');
+      if (!selectedService || !selectedDate || !selectedTime) {
+        bookingFeedback.textContent = 'Select a service, date, and time before continuing.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
+        bookingFeedback.hidden = false;
+        return;
+      }
+
+      const appointment = {
+        Name: guestName.value.trim(),
+        Phone: guestPhone.value.trim(),
+        Email: guestEmail.value.trim() || null,
+        Service: selectedService.dataset.service,
+        Date: selectedDate.dataset.dateValue,
+        Time: selectedTime.dataset.time,
+      };
+
+      appointmentButton.disabled = true;
+      bookingFeedback.textContent = 'Saving your appointment...';
+      bookingFeedback.className = 'font-body text-body-md text-center text-light-on-surface-variant';
+      bookingFeedback.hidden = false;
+
+      try {
+        const response = await fetch(supabaseFunctionUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabasePublishableKey,
+            'Authorization': `Bearer ${supabasePublishableKey}`,
+          },
+          body: JSON.stringify(appointment),
+        });
+
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result.error || `Appointment request failed (${response.status}).`);
+        }
+
+        bookingFeedback.textContent = 'Appointment request saved. Wiz will confirm your booking.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-success';
+      } catch (error) {
+        console.error('Appointment request failed:', error);
+        bookingFeedback.textContent = 'We could not save your appointment. Please try again.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
+        appointmentButton.disabled = false;
+      }
     });
   </script>
 

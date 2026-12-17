@@ -1,0 +1,4 @@
+project_id = "hwgibdllpiqofgsuzldc"
+
+[functions.create-appointment]
+verify_jwt = false
