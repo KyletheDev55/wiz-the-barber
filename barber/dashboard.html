@@ -221,7 +221,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Owner &amp; Barber</span>
           </div>
         </div>
-        <a href="login.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-error transition-colors">
+        <a href="login.html" data-auth-logout class="flex items-center gap-gutter-sm px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-error transition-colors">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
           <span data-design-text-token="label-lg" class="font-body text-label-lg">Log Out</span>
         </a>
@@ -554,4 +554,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
+  <script type="module" src="/src/auth.js"></script>
 </body></html>

@@ -490,7 +490,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script>
+  <script type="module">
     // Mobile menu toggle
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -568,10 +568,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const guestName = document.getElementById('guest-name');
     const guestPhone = document.getElementById('guest-phone');
     const guestEmail = document.getElementById('guest-email');
-    const supabaseFunctionUrl = 'https://hwgibdllpiqofgsuzldc.supabase.co/functions/v1/create-appointment';
-    const supabasePublishableKey = 'sb_publishable_VH1BXXpEjVNOrLupINlm1A_x7qZfJPy';
+    const supabaseFunctionUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-appointment`;
+    const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
     appointmentButton.addEventListener('click', async () => {
+      if (!import.meta.env.VITE_SUPABASE_URL || !supabasePublishableKey) {
+        bookingFeedback.textContent = 'Booking service is not configured. Add the public Supabase URL and publishable key to .env.local.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
+        bookingFeedback.hidden = false;
+        return;
+      }
+
       if (!guestName.reportValidity() || !guestPhone.reportValidity() || !guestEmail.reportValidity()) return;
 
       const selectedService = document.querySelector('.service-option.selected');
@@ -610,15 +617,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
 
         if (!response.ok) {
-          const result = await response.json();
-          throw new Error(result.error || `Appointment request failed (${response.status}).`);
+          let result = null;
+          try {
+            result = await response.json();
+          } catch (error) {
+            console.error('Could not read the booking service error response:', error);
+          }
+          const errorMessage = result && typeof result.error === 'string'
+            ? result.error
+            : `Appointment request failed (${response.status}).`;
+          throw new Error(errorMessage);
         }
 
         bookingFeedback.textContent = 'Appointment request saved. Wiz will confirm your booking.';
         bookingFeedback.className = 'font-body text-body-md text-center text-success';
       } catch (error) {
         console.error('Appointment request failed:', error);
-        bookingFeedback.textContent = 'We could not save your appointment. Please try again.';
+        bookingFeedback.textContent = error instanceof TypeError
+          ? 'Unable to reach the booking service. Check your connection and try again.'
+          : error instanceof Error
+            ? error.message
+            : 'We could not save your appointment. Please try again.';
         bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
         appointmentButton.disabled = false;
       }

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Studio Location — Wiz the Barber</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#C8A45D',
+        'gold-soft': '#E8C177',
+        'gold-deep': '#775A1A',
+        'matte-black': '#131316',
+        'charcoal': '#1F1F22',
+        'charcoal-high': '#2A2A2D',
+        'warm-white': '#FAF8F5',
+        'success': '#2E7D52',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3E5',
+        'on-success-container': '#144229',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#683D04',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FAF8F5',
+        'light-primary-container': '#2A2A2D',
+        'light-on-primary-container': '#E4E1E5',
+        'light-secondary': '#775A1A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5E6C4',
+        'light-on-secondary-container': '#402D00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#E8E3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F0EA',
+        'light-surface-container': '#EDE8E0',
+        'light-surface-container-high': '#E4DFD6',
+        'light-surface-container-highest': '#DAD4CA',
+        'light-on-surface': '#1B1B1E',
+        'light-on-surface-variant': '#47464B',
+        'light-outline': '#77767B',
+        'light-outline-variant': '#D4CFC7',
+        'dark-primary': '#E4E1E5',
+        'dark-on-primary': '#18181B',
+        'dark-primary-container': '#2A2A2D',
+        'dark-on-primary-container': '#E4E1E5',
+        'dark-secondary': '#E8C177',
+        'dark-on-secondary': '#261900',
+        'dark-secondary-container': '#5C4202',
+        'dark-on-secondary-container': '#FFDEA3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E1E5',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#0E0E11',
+        'dark-surface-bright': '#2A2A2D',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#2A2A2D',
+        'dark-surface-container-highest': '#353437',
+        'dark-on-surface': '#E4E1E5',
+        'dark-on-surface-variant': '#C8C5CB',
+        'dark-outline': '#919095',
+        'dark-outline-variant': '#353437',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Customer Navigation Shell (Exact Parity) -->
+    <header class="sticky top-0 z-40 bg-matte-black text-warm-white border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="index.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-9 h-9 rounded border border-gold flex items-center justify-center text-gold-soft">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">content_cut</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white leading-none">Wiz</span>
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft tracking-widest uppercase">The Barber</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="index.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="about.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <a href="services.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Services</span>
+          </a>
+          <a href="booking.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Book Appointment</span>
+          </a>
+          <a href="contact.html" class="font-body text-label-lg text-gold-soft border-b border-gold-soft pb-1" aria-current="page">
+            <span data-design-text-token="label-lg">Contact</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary-gold -->
+          <a href="booking.html" data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-dark-outline-variant text-warm-white hover:bg-charcoal">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Drawer -->
+      <div id="mobile-menu" hidden class="md:hidden bg-charcoal border-t border-dark-outline-variant px-gutter-lg py-gutter-md">
+        <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-md">
+          <a href="index.html" class="font-body text-label-lg text-dark-on-surface">Home</a>
+          <a href="about.html" class="font-body text-label-lg text-dark-on-surface">About</a>
+          <a href="services.html" class="font-body text-label-lg text-dark-on-surface">Services</a>
+          <a href="booking.html" class="font-body text-label-lg text-dark-on-surface">Book Appointment</a>
+          <a href="contact.html" class="font-body text-label-lg text-gold-soft">Contact</a>
+          <a href="booking.html" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-dark-secondary text-dark-on-secondary font-body text-label-lg">Book with Wiz</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Page Header -->
+      <section class="bg-matte-black text-warm-white py-section border-b border-dark-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft uppercase tracking-widest">Hollywood · Los Angeles, CA</span>
+            <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-warm-white">
+              Contact &amp; Location
+            </h1>
+          </div>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant max-w-md text-pretty">
+            For faster service, late appointments, or house call requests, feel free to text Wiz directly.
+          </p>
+        </div>
+      </section>
+
+      <!-- Main Split: Studio Info + Contact Form -->
+      <section class="bg-light-surface py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: Direct Details, Hours & Map Placeholder -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-lg">
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-light-secondary text-title-lg" aria-hidden="true">location_on</span>
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase">Studio Address</span>
+                  <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface">6370 W Sunset Blvd #711<br>Los Angeles, CA 90028</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-light-secondary text-title-lg" aria-hidden="true">call</span>
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase">Direct Text / Phone</span>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">(713) 566-1503</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-light-secondary text-title-lg" aria-hidden="true">mail</span>
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase">Email</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Studio email to be confirmed</p>
+                </div>
+              </div>
+
+              <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase">Hours of Operation</span>
+                <dl class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <dt class="font-body text-body-md text-light-on-surface">Sunday</dt>
+                    <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">12:00 PM – 7:00 PM</dd>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <dt class="font-body text-body-md text-light-on-surface">Monday</dt>
+                    <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10:00 AM – 7:00 PM</dd>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <dt class="font-body text-body-md text-light-on-surface">Tuesday – Friday</dt>
+                    <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10:00 AM – 10:00 PM</dd>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <dt class="font-body text-body-md text-light-on-surface">Saturday</dt>
+                    <dd class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10:00 AM – 8:30 PM</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <!-- Google Maps Location Placeholder -->
+            <div class="rounded-md border border-dark-outline-variant bg-matte-black text-warm-white p-gutter-lg flex flex-col justify-between gap-gutter-lg min-h-64">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-soft uppercase">Map · Sunset Blvd</span>
+                <span class="material-symbols-outlined text-gold-soft text-title-lg" aria-hidden="true">map</span>
+              </div>
+              <div class="flex flex-col items-center justify-center py-gutter-lg gap-gutter-sm text-center border border-dashed border-dark-outline-variant rounded bg-charcoal">
+                <span class="material-symbols-outlined text-gold-soft text-headline-lg" aria-hidden="true">pin_drop</span>
+                <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Wiz the Barber</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">6370 W Sunset Blvd #711 · Grand Wishes LLC</span>
+              </div>
+              <a href="#directions" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded border border-dark-outline-variant text-warm-white hover:border-gold-soft hover:text-gold-soft transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg">Open in Google Maps</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Contact Form -->
+          <div class="lg:col-span-7 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Send a Message</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Have a special request or want to schedule an At Home Haircut? Reach out directly or text (713) 566-1503.
+              </p>
+            </div>
+
+            <form id="contact-form" class="flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <!-- COMPONENT: input-field-text -->
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Full name</span>
+                  <input type="text" required placeholder="e.g. Jordan Ellis" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                </label>
+
+                <!-- COMPONENT: input-field-text -->
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Phone number</span>
+                  <input type="tel" inputmode="numeric" placeholder="(323) 555-0148" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                </label>
+              </div>
+
+              <!-- COMPONENT: input-field-icon -->
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Email address</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-title-md text-light-on-surface-variant">mail</span>
+                  <input type="email" required placeholder="you@domain.com" inputmode="email" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                </div>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Message</span>
+                <textarea rows="5" required placeholder="Ask about late appointments, loc retwist timing, or house calls..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold"></textarea>
+              </label>
+
+              <div class="pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+                <!-- COMPONENT: button-primary -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg">Send Message</span>
+                </button>
+                <span id="contact-success" hidden class="font-body text-body-md text-success">Message sent — Wiz will reply shortly.</span>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer (Exact Parity) -->
+    <footer class="bg-matte-black text-dark-on-surface-variant border-t border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Wiz the Barber</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">© 2026 Wiz the Barber · 6370 W Sunset Blvd #711, Los Angeles, CA.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#instagram" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Instagram</a>
+          <a href="#tiktok" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">TikTok</a>
+          <a href="#google-maps" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Directions</a>
+          <a href="../barber/login.html" class="font-body text-label-sm text-dark-on-surface-variant hover:text-gold-soft transition-colors">Barber Login</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.hasAttribute('hidden');
+        if (isHidden) {
+          mobileMenu.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          mobileMenu.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const contactForm = document.getElementById('contact-form');
+    const contactSuccess = document.getElementById('contact-success');
+    if (contactForm && contactSuccess) {
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        contactSuccess.removeAttribute('hidden');
+      });
+    }
+  </script>
+
+
+</body></html>

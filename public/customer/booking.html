@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book with Wiz — Wiz the Barber</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#C8A45D',
+        'gold-soft': '#E8C177',
+        'gold-deep': '#775A1A',
+        'matte-black': '#131316',
+        'charcoal': '#1F1F22',
+        'charcoal-high': '#2A2A2D',
+        'warm-white': '#FAF8F5',
+        'success': '#2E7D52',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3E5',
+        'on-success-container': '#144229',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#683D04',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FAF8F5',
+        'light-primary-container': '#2A2A2D',
+        'light-on-primary-container': '#E4E1E5',
+        'light-secondary': '#775A1A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5E6C4',
+        'light-on-secondary-container': '#402D00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#E8E3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F0EA',
+        'light-surface-container': '#EDE8E0',
+        'light-surface-container-high': '#E4DFD6',
+        'light-surface-container-highest': '#DAD4CA',
+        'light-on-surface': '#1B1B1E',
+        'light-on-surface-variant': '#47464B',
+        'light-outline': '#77767B',
+        'light-outline-variant': '#D4CFC7',
+        'dark-primary': '#E4E1E5',
+        'dark-on-primary': '#18181B',
+        'dark-primary-container': '#2A2A2D',
+        'dark-on-primary-container': '#E4E1E5',
+        'dark-secondary': '#E8C177',
+        'dark-on-secondary': '#261900',
+        'dark-secondary-container': '#5C4202',
+        'dark-on-secondary-container': '#FFDEA3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E1E5',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#0E0E11',
+        'dark-surface-bright': '#2A2A2D',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#2A2A2D',
+        'dark-surface-container-highest': '#353437',
+        'dark-on-surface': '#E4E1E5',
+        'dark-on-surface-variant': '#C8C5CB',
+        'dark-outline': '#919095',
+        'dark-outline-variant': '#353437',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Customer Navigation Shell (Exact Parity with Homepage) -->
+    <header class="sticky top-0 z-40 bg-matte-black text-warm-white border-b border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="index.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-9 h-9 rounded border border-gold flex items-center justify-center text-gold-soft">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">content_cut</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white leading-none">Wiz</span>
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft tracking-widest uppercase">The Barber</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="index.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="about.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <a href="services.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Services</span>
+          </a>
+          <a href="booking.html" class="font-body text-label-lg text-gold-soft border-b border-gold-soft pb-1" aria-current="page">
+            <span data-design-text-token="label-lg">Book Appointment</span>
+          </a>
+          <a href="contact.html" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Contact</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary-gold -->
+          <a href="booking.html" data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-dark-outline-variant text-warm-white hover:bg-charcoal">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Drawer -->
+      <div id="mobile-menu" hidden class="md:hidden bg-charcoal border-t border-dark-outline-variant px-gutter-lg py-gutter-md">
+        <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-md">
+          <a href="index.html" class="font-body text-label-lg text-dark-on-surface">Home</a>
+          <a href="about.html" class="font-body text-label-lg text-dark-on-surface">About</a>
+          <a href="services.html" class="font-body text-label-lg text-dark-on-surface">Services</a>
+          <a href="booking.html" class="font-body text-label-lg text-gold-soft">Book Appointment</a>
+          <a href="contact.html" class="font-body text-label-lg text-dark-on-surface">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="book-form" class="flex-1 py-gutter-xl lg:py-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase tracking-widest">No Account Required</span>
+            <h1 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
+              Book with Wiz
+            </h1>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md">
+            Reserve directly with Wiz the Barber at 6370 W Sunset Blvd #711. Need a late slot? Text (713) 566-1503.
+          </p>
+        </div>
+
+        <!-- 2-Column Booking Flow + Sticky Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: Steps 1 to 4 -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-xl">
+
+            <!-- STEP 1: Select a Service -->
+            <section class="flex flex-col gap-gutter-md" aria-labelledby="step-service-heading">
+              <div class="flex items-center justify-between">
+                <h2 id="step-service-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                  1. Select a Service
+                </h2>
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-on-surface-variant">10 services</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md" id="service-list">
+                <button type="button" data-service="Men&#39;s Cut" data-price="$60" data-duration="30 min" class="service-option selected text-left rounded-md border-2 border-light-secondary bg-light-secondary-container p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-secondary-container">Men&#39;s Cut</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-secondary-container tabular-nums">$60</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-secondary-container">30 min · Detailed grooming tailored to your style</span>
+                </button>
+
+                <button type="button" data-service="Men&#39;s Cut and Beard Trim" data-price="$70" data-duration="45 min" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Men&#39;s Cut and Beard Trim</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$70</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">45 min · Precision haircut &amp; detailed beard shaping</span>
+                </button>
+
+                <button type="button" data-service="Line Up" data-price="$40" data-duration="30 min" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Line Up</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$40</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">30 min · Quick, crisp cleanup between cuts</span>
+                </button>
+
+                <button type="button" data-service="Taper Edge" data-price="$60" data-duration="30 min" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Taper Edge</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$60</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">30 min · Clean temple &amp; neckline taper</span>
+                </button>
+
+                <button type="button" data-service="Wash and Retwist" data-price="$150" data-duration="2 hr" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Wash and Retwist</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$150</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">2 hr · Thorough shampoo &amp; loc retwist</span>
+                </button>
+
+                <button type="button" data-service="Kid&#39;s Cut (17 &amp; Younger)" data-price="$50" data-duration="30 min" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Kid&#39;s Cut (17 &amp; Younger)</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$50</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">30 min · Patient, kid-friendly cut</span>
+                </button>
+
+                <button type="button" data-service="Women&#39;s Cut" data-price="$60" data-duration="30 min" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Women&#39;s Cut</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$60</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">30 min · Precision cutting for your style</span>
+                </button>
+
+                <button type="button" data-service="Bleach and Tone" data-price="$120" data-duration="2 hr" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Bleach and Tone</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$120</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">2 hr · Clean lightening &amp; toning service</span>
+                </button>
+
+                <button type="button" data-service="Loc Repair" data-price="$50" data-duration="45 min" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Loc Repair</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$50</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">45 min · Reattaching or reinforcing locs</span>
+                </button>
+
+                <button type="button" data-service="At Home Haircut" data-price="$250" data-duration="2 hr" class="service-option text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-gutter-xs hover:border-light-secondary transition-colors duration-state-change">
+                  <div class="flex items-center justify-between gap-gutter-sm w-full">
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">At Home Haircut</span>
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">$250</span>
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">2 hr · Private Los Angeles house call</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- STEP 2: Select Date -->
+            <section class="flex flex-col gap-gutter-md" aria-labelledby="step-date-heading">
+              <div class="flex items-center justify-between">
+                <h2 id="step-date-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                  2. Select an Available Date
+                </h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">December 2026</span>
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-gutter-sm" id="date-list">
+                <button type="button" data-date="Thu, Dec 17" data-date-value="2026-12-17" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Thu</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 17</span>
+                </button>
+                <button type="button" data-date="Fri, Dec 18" data-date-value="2026-12-18" class="date-option selected rounded-md border-2 border-light-secondary bg-light-secondary-container py-3 px-2 flex flex-col items-center gap-1 transition-colors">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-secondary-container">Fri</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-secondary-container tabular-nums">Dec 18</span>
+                </button>
+                <button type="button" data-date="Sat, Dec 19" data-date-value="2026-12-19" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Sat</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 19</span>
+                </button>
+                <button type="button" data-date="Sun, Dec 20" data-date-value="2026-12-20" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Sun</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 20</span>
+                </button>
+                <button type="button" data-date="Mon, Dec 21" data-date-value="2026-12-21" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Mon</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 21</span>
+                </button>
+                <button type="button" data-date="Tue, Dec 22" data-date-value="2026-12-22" class="date-option rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-3 px-2 flex flex-col items-center gap-1 hover:border-light-secondary transition-colors">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Tue</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Dec 22</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- STEP 3: Select Time -->
+            <section class="flex flex-col gap-gutter-md" aria-labelledby="step-time-heading">
+              <div class="flex items-center justify-between">
+                <h2 id="step-time-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                  3. Select an Available Time
+                </h2>
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-on-surface-variant">PST (Los Angeles)</span>
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-gutter-sm" id="time-list">
+                <button type="button" data-time="10:30 AM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">10:30 AM</button>
+                <button type="button" data-time="12:00 PM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">12:00 PM</button>
+                <button type="button" data-time="1:30 PM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">1:30 PM</button>
+                <button type="button" data-time="3:00 PM" class="time-option selected rounded-full border-2 border-light-secondary bg-light-secondary-container py-2.5 px-3 font-mono text-mono-sm text-light-on-secondary-container tabular-nums transition-colors">3:00 PM</button>
+                <button type="button" data-time="4:30 PM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">4:30 PM</button>
+                <button type="button" data-time="6:00 PM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">6:00 PM</button>
+                <button type="button" data-time="7:30 PM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">7:30 PM</button>
+                <button type="button" data-time="9:00 PM" class="time-option rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-2.5 px-3 font-mono text-mono-sm text-light-on-surface hover:border-light-secondary tabular-nums transition-colors">9:00 PM</button>
+              </div>
+            </section>
+
+            <!-- STEP 4: Customer Information -->
+            <section class="flex flex-col gap-gutter-md" aria-labelledby="step-info-heading">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="step-info-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                  4. Your Information
+                </h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  No account or password needed. We only use this to confirm your appointment with Wiz.
+                </p>
+              </div>
+
+              <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <!-- COMPONENT: input-field-text -->
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs sm:col-span-2">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Full name</span>
+                  <input id="guest-name" type="text" required placeholder="e.g. Jordan Ellis" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                </label>
+
+                <!-- COMPONENT: input-field-text -->
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Phone number</span>
+                  <input id="guest-phone" type="tel" required inputmode="numeric" placeholder="(323) 555-0148" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">For appointment reminders</span>
+                </label>
+
+                <!-- COMPONENT: input-field-icon -->
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Email address (optional)</span>
+                  <div class="relative flex items-center">
+                    <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-title-md text-light-on-surface-variant">mail</span>
+                    <input id="guest-email" type="email" placeholder="you@domain.com" inputmode="email" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-gold">
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">For calendar invite &amp; receipt</span>
+                </label>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Right Column: Step 5 & 6 Booking Summary & Payment -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-28">
+            <div class="rounded-md bg-matte-black text-warm-white border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+              <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-md">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Booking Summary</h2>
+                <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft">Step 5 of 6</span>
+              </div>
+
+              <dl class="flex flex-col gap-gutter-md">
+                <div class="flex items-baseline justify-between gap-gutter-md">
+                  <dt class="font-body text-body-md text-dark-on-surface-variant">Service</dt>
+                  <dd id="summary-service" class="font-body text-title-md text-warm-white text-right">Men&#39;s Cut</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-gutter-md">
+                  <dt class="font-body text-body-md text-dark-on-surface-variant">Barber</dt>
+                  <dd class="font-body text-body-md text-warm-white text-right">Wiz the Barber</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-gutter-md">
+                  <dt class="font-body text-body-md text-dark-on-surface-variant">Date</dt>
+                  <dd id="summary-date" class="font-mono text-mono-md text-warm-white text-right tabular-nums">Fri, Dec 18</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-gutter-md">
+                  <dt class="font-body text-body-md text-dark-on-surface-variant">Time</dt>
+                  <dd id="summary-time" class="font-mono text-mono-md text-warm-white text-right tabular-nums">3:00 PM</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-gutter-md">
+                  <dt class="font-body text-body-md text-dark-on-surface-variant">Estimated duration</dt>
+                  <dd id="summary-duration" class="font-mono text-mono-md text-warm-white text-right tabular-nums">30 min</dd>
+                </div>
+              </dl>
+
+              <div class="border-t border-dark-outline-variant pt-gutter-md flex items-baseline justify-between">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Service Price</span>
+                <span id="summary-price" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-gold-soft tabular-nums">$60</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <!-- COMPONENT: button-primary-gold -->
+                <button id="continue-payment-btn" data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg">Continue to Payment</span>
+                </button>
+                <p id="booking-feedback" role="status" aria-live="polite" hidden class="font-body text-body-md text-center"></p>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant text-center">
+                  Non-refundable deposit required · 24-hour cancellation notice (50% late cancel / 100% no-show fee).
+                </p>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer (Exact Parity with Homepage) -->
+    <footer class="bg-matte-black text-dark-on-surface-variant border-t border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Wiz the Barber</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">© 2026 Wiz the Barber · 6370 W Sunset Blvd #711, Los Angeles, CA.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#instagram" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Instagram</a>
+          <a href="#tiktok" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">TikTok</a>
+          <a href="#google-maps" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Directions</a>
+          <a href="../barber/login.html" class="font-body text-label-sm text-dark-on-surface-variant hover:text-gold-soft transition-colors">Barber Login</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.hasAttribute('hidden');
+        if (isHidden) {
+          mobileMenu.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          mobileMenu.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Live Booking Summary State
+    const summaryService = document.getElementById('summary-service');
+    const summaryDate = document.getElementById('summary-date');
+    const summaryTime = document.getElementById('summary-time');
+    const summaryDuration = document.getElementById('summary-duration');
+    const summaryPrice = document.getElementById('summary-price');
+
+    document.querySelectorAll('.service-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.service-option').forEach((el) => {
+          el.classList.remove('selected');
+          el.classList.remove('border-2', 'border-light-secondary', 'bg-light-secondary-container');
+          el.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
+        });
+        btn.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
+        btn.classList.add('border-2', 'border-light-secondary', 'bg-light-secondary-container');
+        btn.classList.add('selected');
+        summaryService.textContent = btn.dataset.service;
+        summaryPrice.textContent = btn.dataset.price;
+        summaryDuration.textContent = btn.dataset.duration;
+      });
+    });
+
+    const requestedService = new URLSearchParams(window.location.search).get('service');
+    const matchingService = Array.from(document.querySelectorAll('.service-option'))
+      .find((btn) => btn.dataset.service === requestedService);
+    if (matchingService) matchingService.click();
+
+    document.querySelectorAll('.date-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.date-option').forEach((el) => {
+          el.classList.remove('selected');
+          el.classList.remove('border-2', 'border-light-secondary', 'bg-light-secondary-container');
+          el.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
+        });
+        btn.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
+        btn.classList.add('border-2', 'border-light-secondary', 'bg-light-secondary-container');
+        btn.classList.add('selected');
+        summaryDate.textContent = btn.dataset.date;
+      });
+    });
+
+    document.querySelectorAll('.time-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.time-option').forEach((el) => {
+          el.classList.remove('selected');
+          el.classList.remove('border-2', 'border-light-secondary', 'bg-light-secondary-container', 'text-light-on-secondary-container');
+          el.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest', 'text-light-on-surface');
+        });
+        btn.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest', 'text-light-on-surface');
+        btn.classList.add('border-2', 'border-light-secondary', 'bg-light-secondary-container', 'text-light-on-secondary-container');
+        btn.classList.add('selected');
+        summaryTime.textContent = btn.dataset.time;
+      });
+    });
+
+    const appointmentButton = document.getElementById('continue-payment-btn');
+    const bookingFeedback = document.getElementById('booking-feedback');
+    const guestName = document.getElementById('guest-name');
+    const guestPhone = document.getElementById('guest-phone');
+    const guestEmail = document.getElementById('guest-email');
+    const supabaseFunctionUrl = 'https://hwgibdllpiqofgsuzldc.supabase.co/functions/v1/create-appointment';
+    const supabasePublishableKey = 'sb_publishable_VH1BXXpEjVNOrLupINlm1A_x7qZfJPy';
+
+    appointmentButton.addEventListener('click', async () => {
+      if (!guestName.reportValidity() || !guestPhone.reportValidity() || !guestEmail.reportValidity()) return;
+
+      const selectedService = document.querySelector('.service-option.selected');
+      const selectedDate = document.querySelector('.date-option.selected');
+      const selectedTime = document.querySelector('.time-option.selected');
+      if (!selectedService || !selectedDate || !selectedTime) {
+        bookingFeedback.textContent = 'Select a service, date, and time before continuing.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
+        bookingFeedback.hidden = false;
+        return;
+      }
+
+      const appointment = {
+        Name: guestName.value.trim(),
+        Phone: guestPhone.value.trim(),
+        Email: guestEmail.value.trim() || null,
+        Service: selectedService.dataset.service,
+        Date: selectedDate.dataset.dateValue,
+        Time: selectedTime.dataset.time,
+      };
+
+      appointmentButton.disabled = true;
+      bookingFeedback.textContent = 'Saving your appointment...';
+      bookingFeedback.className = 'font-body text-body-md text-center text-light-on-surface-variant';
+      bookingFeedback.hidden = false;
+
+      try {
+        const response = await fetch(supabaseFunctionUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabasePublishableKey,
+            'Authorization': `Bearer ${supabasePublishableKey}`,
+          },
+          body: JSON.stringify(appointment),
+        });
+
+        if (!response.ok) {
+          let result = null;
+          try {
+            result = await response.json();
+          } catch (error) {
+            console.error('Could not read the booking service error response:', error);
+          }
+          const errorMessage = result && typeof result.error === 'string'
+            ? result.error
+            : `Appointment request failed (${response.status}).`;
+          throw new Error(errorMessage);
+        }
+
+        bookingFeedback.textContent = 'Appointment request saved. Wiz will confirm your booking.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-success';
+      } catch (error) {
+        console.error('Appointment request failed:', error);
+        bookingFeedback.textContent = error instanceof TypeError
+          ? 'Unable to reach the booking service. Check your connection and try again.'
+          : error instanceof Error
+            ? error.message
+            : 'We could not save your appointment. Please try again.';
+        bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
+        appointmentButton.disabled = false;
+      }
+    });
+  </script>
+
+
+</body></html>

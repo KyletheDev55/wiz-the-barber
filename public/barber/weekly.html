@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointment Calendar (Weekly) — Wiz the Barber Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold': '#C8A45D',
+        'gold-soft': '#E8C177',
+        'gold-deep': '#775A1A',
+        'matte-black': '#131316',
+        'charcoal': '#1F1F22',
+        'charcoal-high': '#2A2A2D',
+        'warm-white': '#FAF8F5',
+        'success': '#2E7D52',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3E5',
+        'on-success-container': '#144229',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#683D04',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FAF8F5',
+        'light-primary-container': '#2A2A2D',
+        'light-on-primary-container': '#E4E1E5',
+        'light-secondary': '#775A1A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5E6C4',
+        'light-on-secondary-container': '#402D00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#E8E3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F0EA',
+        'light-surface-container': '#EDE8E0',
+        'light-surface-container-high': '#E4DFD6',
+        'light-surface-container-highest': '#DAD4CA',
+        'light-on-surface': '#1B1B1E',
+        'light-on-surface-variant': '#47464B',
+        'light-outline': '#77767B',
+        'light-outline-variant': '#D4CFC7',
+        'dark-primary': '#E4E1E5',
+        'dark-on-primary': '#18181B',
+        'dark-primary-container': '#2A2A2D',
+        'dark-on-primary-container': '#E4E1E5',
+        'dark-secondary': '#E8C177',
+        'dark-on-secondary': '#261900',
+        'dark-secondary-container': '#5C4202',
+        'dark-on-secondary-container': '#FFDEA3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E1E5',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#0E0E11',
+        'dark-surface-bright': '#2A2A2D',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#2A2A2D',
+        'dark-surface-container-highest': '#353437',
+        'dark-on-surface': '#E4E1E5',
+        'dark-on-surface-variant': '#C8C5CB',
+        'dark-outline': '#919095',
+        'dark-outline-variant': '#353437',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden bg-dark-surface-container-lowest border-b border-dark-outline-variant px-gutter-md h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-8 h-8 rounded border border-gold flex items-center justify-center text-gold-soft">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_cut</span>
+        </span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-warm-white">Wiz the Barber</span>
+      </div>
+      <button id="sidebar-toggle" type="button" aria-label="Toggle navigation" class="inline-flex items-center justify-center w-10 h-10 rounded border border-dark-outline-variant text-warm-white">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Private Barber Dashboard Sidebar (Exact Parity) -->
+    <aside id="dashboard-sidebar" class="hidden lg:flex lg:w-64 lg:shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-9 h-9 rounded border border-gold flex items-center justify-center text-gold-soft">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">content_cut</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white leading-none">Wiz</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-soft uppercase tracking-wider">The Barber</span>
+          </div>
+        </div>
+
+        <nav aria-label="Barber Dashboard Navigation" class="flex flex-col gap-1">
+          <a href="dashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-warm-white transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Overview</span>
+          </a>
+          <a href="calender.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-dark-surface-container-high text-gold-soft border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Calendar</span>
+          </a>
+          <a href="appointments.html" class="flex items-center justify-between px-3 py-2.5 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-warm-white transition-colors">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_note</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Appointments</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm tabular-nums">6</span>
+          </a>
+          <a href="customers.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-warm-white transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Customers</span>
+          </a>
+          <a href="servicesmgmnt.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-warm-white transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_cut</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Services</span>
+          </a>
+          <a href="payments.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-warm-white transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Payments</span>
+          </a>
+          <a href="settings.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-warm-white transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-dark-surface-container-high border border-gold flex items-center justify-center font-headline text-title-md text-gold-soft">WB</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg text-warm-white">Wiz the Barber</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Owner &amp; Barber</span>
+          </div>
+        </div>
+        <a href="login.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-error transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Calendar Workspace -->
+    <main class="flex-1 min-w-0 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Header Controls -->
+      <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-gutter-md border-b border-dark-outline-variant pb-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-soft uppercase tracking-wider">December 2026</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-warm-white">Appointment Calendar</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- View Switcher: Daily / Weekly / Monthly -->
+          <div class="inline-flex rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-1" role="tablist" aria-label="Calendar view">
+            <button id="tab-daily" type="button" role="tab" aria-selected="false" class="cal-tab px-3.5 py-1.5 rounded text-dark-on-surface-variant hover:text-warm-white font-body text-label-sm transition-colors">Daily</button>
+            <button id="tab-weekly" type="button" role="tab" aria-selected="true" class="cal-tab px-3.5 py-1.5 rounded bg-dark-secondary text-dark-on-secondary font-body text-label-sm transition-colors">Weekly</button>
+            <button id="tab-monthly" type="button" role="tab" aria-selected="false" class="cal-tab px-3.5 py-1.5 rounded text-dark-on-surface-variant hover:text-warm-white font-body text-label-sm transition-colors">Monthly</button>
+          </div>
+
+          <!-- Add Appointment Button -->
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Add Appointment</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Status Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Previous" class="w-8 h-8 rounded border border-dark-outline-variant bg-dark-surface-container flex items-center justify-center text-warm-white hover:border-gold-soft">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          </button>
+          <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white px-2">Week of Dec 13 – Dec 19, 2026</span>
+          <button type="button" aria-label="Next" class="w-8 h-8 rounded border border-dark-outline-variant bg-dark-surface-container flex items-center justify-center text-warm-white hover:border-gold-soft">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <span class="inline-flex items-center gap-1.5 font-body text-label-sm text-dark-on-surface-variant">
+            <span class="w-2.5 h-2.5 rounded-full bg-gold-soft"></span> Confirmed
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-body text-label-sm text-dark-on-surface-variant">
+            <span class="w-2.5 h-2.5 rounded-full bg-success"></span> Completed
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-body text-label-sm text-dark-on-surface-variant">
+            <span class="w-2.5 h-2.5 rounded-full bg-dark-error"></span> Canceled
+          </span>
+        </div>
+      </div>
+
+      <!-- DAILY VIEW -->
+      <section id="view-daily" hidden class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+        <div class="xl:col-span-8 flex flex-col gap-gutter-sm">
+
+          <!-- Appointment Card: Completed -->
+          <article class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums w-20 pt-0.5">10:00 AM</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Daniel Mercer</h2>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Completed</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Men&#39;s Cut · 30 min · $60</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-dark-on-surface-variant hover:text-warm-white font-body text-label-sm">Details</button>
+            </div>
+          </article>
+
+          <!-- Appointment Card: Completed -->
+          <article class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums w-20 pt-0.5">10:45 AM</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Tariq Al-Mansoor</h2>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm">Completed</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Men&#39;s Cut and Beard Trim · 45 min · $70</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-dark-on-surface-variant hover:text-warm-white font-body text-label-sm">Details</button>
+            </div>
+          </article>
+
+          <!-- Appointment Card: Canceled -->
+          <article class="rounded-md border border-dark-outline-variant bg-dark-surface-container-low p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md opacity-80">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums w-20 pt-0.5">11:45 AM</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface-variant line-through">Trevor Hollis</h2>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-error-container text-dark-on-error-container font-body text-label-sm">Canceled</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Line Up · 30 min · Canceled 9:10 AM</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-gold-soft hover:border-gold-soft font-body text-label-sm">Rebook Slot</button>
+            </div>
+          </article>
+
+          <!-- Appointment Card: Confirmed (Active Selected) -->
+          <article class="rounded-md border border-gold bg-dark-surface-container-high p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-gold-soft tabular-nums w-20 pt-0.5">1:00 PM</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Evan Gallagher</h2>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-sm">Confirmed</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Men&#39;s Cut and Beard Trim · 45 min · $70</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" class="px-3 py-1.5 rounded bg-success text-on-success font-body text-label-sm">Mark Completed</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-warm-white hover:border-gold-soft font-body text-label-sm">Reschedule</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-dark-error hover:border-dark-error font-body text-label-sm">Cancel</button>
+            </div>
+          </article>
+
+          <!-- Appointment Card: Confirmed -->
+          <article class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-gold-soft tabular-nums w-20 pt-0.5">2:30 PM</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Lucas Bennett</h2>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-sm">Confirmed</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Line Up · 30 min · $40</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-warm-white hover:border-gold-soft font-body text-label-sm">Reschedule</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-dark-error hover:border-dark-error font-body text-label-sm">Cancel</button>
+            </div>
+          </article>
+
+          <!-- Appointment Card: Confirmed -->
+          <article class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-gold-soft tabular-nums w-20 pt-0.5">4:00 PM</span>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Devon Brooks</h2>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-sm">Confirmed</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Taper Edge · 30 min · $60</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-warm-white hover:border-gold-soft font-body text-label-sm">Reschedule</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-dark-outline-variant text-dark-error hover:border-dark-error font-body text-label-sm">Cancel</button>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Appointment Detail Inspector -->
+        <aside class="xl:col-span-4 rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Appointment Details</h2>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-sm">Confirmed</span>
+          </div>
+
+          <dl class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <dt class="font-body text-body-md text-dark-on-surface-variant">Client</dt>
+              <dd class="font-body text-title-md text-warm-white">Evan Gallagher</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="font-body text-body-md text-dark-on-surface-variant">Phone</dt>
+              <dd class="font-mono text-mono-sm text-warm-white tabular-nums">(323) 555-0183</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="font-body text-body-md text-dark-on-surface-variant">Service</dt>
+              <dd class="font-body text-body-md text-warm-white">Men&#39;s Cut and Beard Trim</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="font-body text-body-md text-dark-on-surface-variant">Time</dt>
+              <dd class="font-mono text-mono-sm text-gold-soft tabular-nums">1:00 PM – 1:45 PM</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="font-body text-body-md text-dark-on-surface-variant">Payment</dt>
+              <dd class="font-mono text-mono-md text-warm-white tabular-nums">$70.00 · Paid (Stripe)</dd>
+            </div>
+          </dl>
+
+          <div class="p-gutter-md rounded border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-gold-soft uppercase">Barber Notes</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+              Mid skin fade, textured crop on top. Keep beard length #2 with natural cheek line.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" class="w-full py-2.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold font-body text-label-lg transition-colors">Mark as Completed</button>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" class="py-2.5 rounded border border-dark-outline-variant text-warm-white hover:border-gold-soft font-body text-label-lg transition-colors">Reschedule</button>
+              <button type="button" class="py-2.5 rounded border border-dark-outline-variant text-dark-error hover:border-dark-error font-body text-label-lg transition-colors">Cancel</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- WEEKLY VIEW (Active) -->
+      <section id="view-weekly" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-gutter-sm">
+        <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-warm-white">Sun 13</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">4 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">12:00 PM – 7:00 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">12:30 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Marcus Cole</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut · $60</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">2:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Darius Reed</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Wash and Retwist · $150</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">4:30 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Maya Lin</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Women&#39;s Cut · $60</span>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-warm-white">Mon 14</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">5 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">10:00 AM – 7:00 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">10:30 AM</span>
+            <span class="font-body text-label-lg text-warm-white">Chris Vega</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Taper Edge · $60</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">1:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Andre Silva</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Bleach and Tone · $120</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">4:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Leo Park</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Kid&#39;s Cut (17 &amp; Younger) · $50</span>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-warm-white">Tue 15</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">5 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">10:00 AM – 10:00 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">10:00 AM</span>
+            <span class="font-body text-label-lg text-warm-white">Jordan Ellis</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut · $60</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">1:30 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Samir Patel</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut and Beard Trim · $70</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">7:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Malik Grant</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Loc Repair · $50</span>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-gold bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-gold-soft">Wed 16</span>
+            <span class="font-mono text-mono-sm text-gold-soft">6 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-gold-soft">10:00 AM – 10:00 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-success-container tabular-nums">10:00 AM</span>
+            <span class="font-body text-label-lg text-warm-white">Daniel Mercer</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut · $60</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">1:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Evan Gallagher</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut and Beard Trim · $70</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">2:30 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Lucas Bennett</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Line Up · $40</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">4:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Devon Brooks</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Taper Edge · $60</span>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-warm-white">Thu 17</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">6 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">10:00 AM – 10:00 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">11:00 AM</span>
+            <span class="font-body text-label-lg text-warm-white">Noah Castellano</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Taper Edge · $60</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">3:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Tariq Al-Mansoor</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut and Beard Trim · $70</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">8:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Julian Hayes</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut · $60</span>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-warm-white">Fri 18</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">7 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">10:00 AM – 10:00 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">1:15 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Jordan Ellis</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Men&#39;s Cut and Beard Trim · $70</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">5:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Xavier Ortiz</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Line Up · $40</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">7:30 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Omar Ross</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">At Home Haircut · $250</span>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-sm flex flex-col gap-gutter-sm">
+          <div class="border-b border-dark-outline-variant pb-2 flex items-center justify-between">
+            <span class="font-body text-title-md text-warm-white">Sat 19</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">4 appts</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">10:00 AM – 8:30 PM</span>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">10:00 AM</span>
+            <span class="font-body text-label-lg text-warm-white">Ashton B.</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Wash and Retwist · $150</span>
+          </div>
+          <div class="p-2.5 rounded bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-gold-soft tabular-nums">1:00 PM</span>
+            <span class="font-body text-label-lg text-warm-white">Ashton B. (Son)</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Kid&#39;s Cut (17 &amp; Younger) · $50</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MONTHLY VIEW -->
+      <section id="view-monthly" hidden class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-lg">
+        <div class="grid grid-cols-7 gap-gutter-sm text-center pb-gutter-sm border-b border-dark-outline-variant">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Sun</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Mon</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Tue</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Wed</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Thu</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Fri</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">Sat</span>
+        </div>
+        <div class="grid grid-cols-7 gap-gutter-sm pt-gutter-sm">
+          <div class="p-2 rounded border border-dark-outline-variant bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-warm-white">13</span>
+            <span class="font-body text-label-sm text-gold-soft">4 appts</span>
+          </div>
+          <div class="p-2 rounded border border-dark-outline-variant bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-warm-white">14</span>
+            <span class="font-body text-label-sm text-gold-soft">5 appts</span>
+          </div>
+          <div class="p-2 rounded border border-dark-outline-variant bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-warm-white">15</span>
+            <span class="font-body text-label-sm text-gold-soft">5 appts</span>
+          </div>
+          <div class="p-2 rounded border border-gold bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-gold-soft">16</span>
+            <span class="font-body text-label-sm text-warm-white">6 appts</span>
+          </div>
+          <div class="p-2 rounded border border-dark-outline-variant bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-warm-white">17</span>
+            <span class="font-body text-label-sm text-gold-soft">6 appts</span>
+          </div>
+          <div class="p-2 rounded border border-dark-outline-variant bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-warm-white">18</span>
+            <span class="font-body text-label-sm text-gold-soft">7 appts</span>
+          </div>
+          <div class="p-2 rounded border border-dark-outline-variant bg-dark-surface-container-high min-h-20 flex flex-col justify-between">
+            <span class="font-mono text-mono-sm text-warm-white">19</span>
+            <span class="font-body text-label-sm text-gold-soft">4 appts</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebar = document.getElementById('dashboard-sidebar');
+    if (sidebarToggle && sidebar) {
+      sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('flex');
+      });
+    }
+
+    const tabs = [
+      { btn: document.getElementById('tab-daily'), view: document.getElementById('view-daily') },
+      { btn: document.getElementById('tab-weekly'), view: document.getElementById('view-weekly') },
+      { btn: document.getElementById('tab-monthly'), view: document.getElementById('view-monthly') }
+    ];
+
+    tabs.forEach(({ btn, view }) => {
+      if (!btn || !view) return;
+      btn.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          t.view.setAttribute('hidden', '');
+          t.btn.setAttribute('aria-selected', 'false');
+          t.btn.classList.remove('bg-dark-secondary', 'text-dark-on-secondary');
+          t.btn.classList.add('text-dark-on-surface-variant');
+        });
+        view.removeAttribute('hidden');
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.add('bg-dark-secondary', 'text-dark-on-secondary');
+        btn.classList.remove('text-dark-on-surface-variant');
+      });
+    });
+  </script>
+
+
+</body></html>

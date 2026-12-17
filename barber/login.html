@@ -169,10 +169,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-gutter-xl flex flex-col gap-gutter-lg" aria-labelledby="login-heading">
         <div class="flex flex-col gap-1">
           <h2 id="login-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Sign in to your dashboard</h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+          <p id="login-description" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
             Exclusively for Wiz the Barber studio management. Clients book without logging in.
           </p>
         </div>
+
+        <p id="auth-status" hidden class="font-body text-body-md text-success-container" role="status"></p>
+        <p id="auth-feedback" hidden class="font-body text-body-md text-dark-on-surface-variant" role="status" aria-live="polite"></p>
 
         <form id="barber-login-form" class="flex flex-col gap-gutter-md">
           <!-- Email Input -->
@@ -180,7 +183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-lg" class="font-body text-label-lg text-warm-white">Email address</span>
             <div class="relative flex items-center">
               <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-title-md text-dark-on-surface-variant">mail</span>
-              <input type="email" required autocomplete="email" placeholder="Enter your studio email" class="w-full rounded border border-dark-outline-variant bg-dark-surface-container-lowest pl-10 pr-gutter-md py-3 font-body text-body-md text-warm-white placeholder:text-dark-on-surface-variant focus:border-gold-soft focus:ring-1 focus:ring-gold">
+              <input id="email-input" type="email" required autocomplete="email" placeholder="Enter your studio email" class="w-full rounded border border-dark-outline-variant bg-dark-surface-container-lowest pl-10 pr-gutter-md py-3 font-body text-body-md text-warm-white placeholder:text-dark-on-surface-variant focus:border-gold-soft focus:ring-1 focus:ring-gold">
             </div>
           </label>
 
@@ -209,11 +212,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- Login Button -->
           <!-- COMPONENT: button-primary-gold -->
-          <button data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">Log In to Studio</span>
+          <button id="auth-submit-button" data-component-id="button-primary-gold" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-dark-secondary text-dark-on-secondary hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft transition-colors duration-state-change ease-state-change">
+            <span id="auth-submit-label" data-design-text-token="label-lg" class="font-body text-label-lg">Log In to Studio</span>
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
           </button>
         </form>
+        <button id="auth-mode-toggle" type="button" class="font-body text-label-lg text-gold-soft hover:underline">Need an account? Sign up</button>
+        <button id="auth-logout" type="button" hidden class="font-body text-label-lg text-dark-on-surface-variant hover:text-warm-white">Sign out</button>
       </section>
 
       <div class="text-center">
@@ -226,27 +231,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </main>
 
-  <script>
-    const pwdInput = document.getElementById('password-input');
-    const toggleBtn = document.getElementById('toggle-password-btn');
-    const toggleIcon = document.getElementById('toggle-password-icon');
-    if (pwdInput && toggleBtn && toggleIcon) {
-      toggleBtn.addEventListener('click', () => {
-        const isPassword = pwdInput.type === 'password';
-        pwdInput.type = isPassword ? 'text' : 'password';
-        toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
-        toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
-      });
-    }
-
-    const loginForm = document.getElementById('barber-login-form');
-    if (loginForm) {
-      loginForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        window.location.href = 'dashboard.html';
-      });
-    }
-  </script>
-
+  <script type="module" src="/src/auth.js"></script>
 
 </body></html>

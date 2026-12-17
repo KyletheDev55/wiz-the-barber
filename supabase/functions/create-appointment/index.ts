@@ -131,7 +131,26 @@ Deno.serve(async (request) => {
   }
 
   if (!insertResponse.ok) {
-    console.error(`Appointment insert failed with HTTP ${insertResponse.status}.`);
+    const databaseError = await insertResponse.json().catch((error: unknown) => {
+      console.error("Could not read the appointment insert error response:", error);
+      return null;
+    });
+    const errorPayload =
+      typeof databaseError === "object" && databaseError !== null
+        ? (databaseError as Record<string, unknown>)
+        : null;
+    const errorCode =
+      errorPayload && typeof errorPayload.code === "string" ? errorPayload.code : "unknown";
+    const errorMessage =
+      errorPayload && typeof errorPayload.message === "string"
+        ? errorPayload.message
+        : "No structured database error message was returned.";
+
+    console.error("Appointment insert failed.", {
+      status: insertResponse.status,
+      code: errorCode,
+      message: errorMessage,
+    });
     return jsonResponse({ error: "Unable to save the appointment." }, 502);
   }
 
