@@ -1,0 +1,604 @@
+import {
+  getSupabaseClient,
+  escapeHtml,
+  formatDate,
+  formatMoney,
+  formatTime,
+} from './supabase-client.js';
+
+const main = document.querySelector('main');
+let client;
+const page = window.location.pathname.split('/').pop();
+let data;
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+function messageBox(message, error = false) {
+  return `<p class="rounded border ${error ? 'border-red-500 text-red-200' : 'border-dark-outline-variant text-dark-on-surface-variant'} p-3" role="${error ? 'alert' : 'status'}">${escapeHtml(message)}</p>`;
+}
+
+if (main) {
+  const badge = document.querySelector('[href="appointments.html"] [data-component-variant="numeric"]');
+  if (badge) badge.textContent = '0';
+  main.innerHTML = messageBox('Loading live business data…');
+}
+
+function servicePrice(service) {
+  return Number.isInteger(Number(service.PriceCents))
+    ? Number(service.PriceCents)
+    : Number(service.price_cents) || 0;
+}
+
+function serviceTitle(service) {
+  return service.title || service.Service || '';
+}
+
+function bookingPrice(appointment) {
+  return Number.isInteger(Number(appointment.PriceCents)) ? Number(appointment.PriceCents) : 0;
+}
+
+function bookingStatus(appointment) {
+  return String(appointment.BookingStatus || 'confirmed');
+}
+
+function isPaid(appointment) {
+  return appointment.PaymentStatus === 'paid';
+}
+
+function appointmentTimestamp(appointment) {
+  return new Date(`${appointment.Date}T12:00:00`).getTime();
+}
+
+function byDateAndTime(left, right) {
+  return `${left.Date} ${left.Time}`.localeCompare(`${right.Date} ${right.Time}`);
+}
+
+function appointmentsForService(service) {
+  return data.appointments.filter((appointment) =>
+    appointment.ServiceId === service.id || appointment.Service === service.title
+  );
+}
+
+function renderHeader(title, description = '') {
+  return `<header class="flex flex-col gap-2 border-b border-dark-outline-variant pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div><p class="font-mono text-xs uppercase tracking-widest text-gold-soft">Wiz the Barber · Studio</p>
+      <h1 class="font-headline text-3xl text-warm-white">${escapeHtml(title)}</h1>
+      ${description ? `<p class="mt-1 text-sm text-dark-on-surface-variant">${escapeHtml(description)}</p>` : ''}
+    </div>
+  </header>`;
+}
+
+function renderKpi(label, value, note = '') {
+  return `<article class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
+    <p class="text-sm text-dark-on-surface-variant">${escapeHtml(label)}</p>
+    <p class="mt-2 font-headline text-3xl text-warm-white tabular-nums">${escapeHtml(value)}</p>
+    ${note ? `<p class="mt-1 text-xs text-dark-on-surface-variant">${escapeHtml(note)}</p>` : ''}
+  </article>`;
+}
+
+function renderEmpty(message) {
+  return `<p class="p-5 text-sm text-dark-on-surface-variant">${escapeHtml(message)}</p>`;
+}
+
+function setAppointmentBadge() {
+  const badge = document.querySelector('[href="appointments.html"] [data-component-variant="numeric"]');
+  if (badge) badge.textContent = String(data.appointments.filter((appointment) =>
+    bookingStatus(appointment) === 'confirmed'
+  ).length);
+}
+
+function renderOverview() {
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  weekStart.setHours(0, 0, 0, 0);
+  const nextWeek = new Date(weekStart);
+  nextWeek.setDate(weekStart.getDate() + 7);
+  const thisMonth = `${todayKey.slice(0, 7)}`;
+  const active = data.appointments.filter((appointment) => bookingStatus(appointment) !== 'canceled');
+  const today = active.filter((appointment) => appointment.Date === todayKey).sort(byDateAndTime);
+  const week = active.filter((appointment) => {
+    const time = appointmentTimestamp(appointment);
+    return time >= weekStart.getTime() && time < nextWeek.getTime();
+  });
+  const upcoming = active.filter((appointment) => appointment.Date >= todayKey);
+  const revenue = data.appointments.filter((appointment) =>
+    isPaid(appointment) && String(appointment.Date).startsWith(thisMonth)
+  ).reduce((sum, appointment) => sum + bookingPrice(appointment), 0);
+  const customers = new Set(active.map((appointment) => appointment.Phone || appointment.Email || appointment.Name));
+  const completed = data.appointments.filter((appointment) => bookingStatus(appointment) === 'completed').length;
+  const todayRevenue = today.reduce((sum, appointment) => sum + (isPaid(appointment) ? bookingPrice(appointment) : 0), 0);
+
+  main.innerHTML = `${renderHeader('Dashboard Overview', 'Live information from customer bookings and verified payments.')}
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      ${renderKpi("Today's appointments", today.length, `${formatMoney(todayRevenue)} paid`)}
+      ${renderKpi('Appointments this week', week.length)}
+      ${renderKpi('Upcoming appointments', upcoming.length, 'From today onward')}
+      ${renderKpi('Revenue this month', formatMoney(revenue), 'Paid appointments only')}
+      ${renderKpi('Total customers', customers.size)}
+      ${renderKpi('Completed appointments', completed)}
+    </section>
+    <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container">
+      <div class="flex items-center justify-between border-b border-dark-outline-variant p-5">
+        <div><h2 class="font-headline text-xl text-warm-white">Today's Schedule</h2>
+          <p class="text-sm text-dark-on-surface-variant">${today.length} appointment${today.length === 1 ? '' : 's'}</p></div>
+        <a href="appointments.html" class="text-sm text-gold-soft hover:underline">All appointments</a>
+      </div>
+      ${today.length ? `<div class="divide-y divide-dark-outline-variant">${today.map((appointment) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+          <div><p class="font-mono text-sm text-gold-soft">${escapeHtml(formatTime(appointment.Time))}</p>
+            <p class="font-medium text-warm-white">${escapeHtml(appointment.Name)}</p>
+            <p class="text-sm text-dark-on-surface-variant">${escapeHtml(appointment.Service)} · ${Number(appointment.ServiceDurationMinutes) || 0} min</p></div>
+          <div class="text-right"><p class="font-mono text-warm-white">${formatMoney(bookingPrice(appointment))}</p>
+            <p class="text-xs capitalize text-dark-on-surface-variant">${escapeHtml(bookingStatus(appointment))} · ${escapeHtml(appointment.PaymentStatus || 'paid')}</p></div>
+        </div>`).join('')}</div>` : renderEmpty('No appointments booked for today.')}</section>`;
+}
+
+function renderAppointments() {
+  const rows = [...data.appointments].sort(byDateAndTime).map((appointment) => `
+    <tr class="border-t border-dark-outline-variant">
+      <td class="p-4 font-medium text-warm-white">${escapeHtml(appointment.Name)}</td>
+      <td class="p-4 text-dark-on-surface-variant">${escapeHtml(appointment.Phone)}${appointment.Email ? `<br>${escapeHtml(appointment.Email)}` : ''}</td>
+      <td class="p-4 text-warm-white">${escapeHtml(appointment.Service)}</td>
+      <td class="p-4 font-mono text-sm text-dark-on-surface-variant">${escapeHtml(formatDate(appointment.Date))}<br>${escapeHtml(formatTime(appointment.Time))}</td>
+      <td class="p-4 font-mono text-warm-white">${formatMoney(bookingPrice(appointment))}</td>
+      <td class="p-4 text-sm capitalize text-dark-on-surface-variant">${escapeHtml(bookingStatus(appointment))} · ${escapeHtml(appointment.PaymentStatus || 'paid')}</td>
+      <td class="p-4 text-right">${bookingStatus(appointment) === 'confirmed' ? `
+        <button data-status="completed" data-id="${escapeHtml(appointment.BookingId)}" class="mr-2 rounded border border-dark-outline-variant px-3 py-1 text-sm text-warm-white hover:border-gold-soft">Complete</button>
+        <button data-status="canceled" data-id="${escapeHtml(appointment.BookingId)}" class="rounded border border-red-800 px-3 py-1 text-sm text-red-200 hover:border-red-400">Cancel</button>` : '—'}</td>
+    </tr>`).join('');
+  main.innerHTML = `${renderHeader('Appointments', 'Confirmed customer bookings and their payment status.')}
+    <section class="overflow-x-auto rounded-md border border-dark-outline-variant bg-dark-surface-container">
+      <table class="w-full min-w-[850px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
+        <th class="p-4">Customer</th><th class="p-4">Contact</th><th class="p-4">Service</th>
+        <th class="p-4">Date / time</th><th class="p-4">Price</th><th class="p-4">Status</th><th class="p-4"></th>
+      </tr></thead><tbody>${rows || `<tr><td colspan="7">${renderEmpty('No appointments have been booked yet.')}</td></tr>`}</tbody></table>
+    </section>`;
+  main.querySelectorAll('[data-status]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await runAction('updateAppointmentStatus', { id: button.dataset.id, status: button.dataset.status });
+        await loadPage();
+      } catch (error) {
+        reportError(error);
+        button.disabled = false;
+      }
+    });
+  });
+}
+
+function renderCalendar() {
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const start = new Date(year, month, 1 - firstDay.getDay());
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const items = data.appointments.filter((appointment) =>
+      appointment.Date === key && bookingStatus(appointment) !== 'canceled'
+    ).sort(byDateAndTime);
+    return `<article class="min-h-28 rounded border ${date.getMonth() === month ? 'border-dark-outline-variant bg-dark-surface-container' : 'border-dark-outline-variant/50 bg-dark-surface-container-low opacity-60'} p-2">
+      <p class="mb-1 font-mono text-xs ${date.getMonth() === month ? 'text-warm-white' : 'text-dark-on-surface-variant'}">${date.getDate()}</p>
+      ${items.map((appointment) => `<p title="${escapeHtml(appointment.Name)} · ${escapeHtml(appointment.Service)}" class="mb-1 truncate rounded bg-dark-secondary-container px-1.5 py-1 text-xs text-dark-on-secondary-container">${escapeHtml(formatTime(appointment.Time))} ${escapeHtml(appointment.Name)}</p>`).join('')}
+    </article>`;
+  }).join('');
+  main.innerHTML = `${renderHeader('Calendar', 'Bookings shown on their appointment date.')}
+    <div class="flex items-center justify-between">
+      <button id="calendar-prev" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Previous</button>
+      <h2 class="font-headline text-xl text-warm-white">${escapeHtml(calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))}</h2>
+      <button id="calendar-next" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Next</button>
+    </div>
+    <div class="grid grid-cols-7 gap-1 text-center text-xs uppercase text-dark-on-surface-variant">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => `<p class="py-2">${day}</p>`).join('')}</div>
+    <section class="grid grid-cols-7 gap-1">${days}</section>
+    ${data.appointments.length ? '' : messageBox('No appointments have been booked yet.')}`;
+  document.getElementById('calendar-prev').addEventListener('click', () => {
+    calendarMonth = new Date(year, month - 1, 1);
+    renderCalendar();
+  });
+  document.getElementById('calendar-next').addEventListener('click', () => {
+    calendarMonth = new Date(year, month + 1, 1);
+    renderCalendar();
+  });
+}
+
+function customerGroups() {
+  const customers = new Map();
+  for (const appointment of data.appointments) {
+    const key = String(appointment.Phone || appointment.Email || appointment.Name).trim().toLowerCase();
+    const customer = customers.get(key) || {
+      name: appointment.Name,
+      phone: appointment.Phone || '',
+      email: appointment.Email || '',
+      appointments: [],
+    };
+    customer.appointments.push(appointment);
+    customers.set(key, customer);
+  }
+  return Array.from(customers.values()).map((customer) => ({
+    ...customer,
+    appointments: customer.appointments.sort(byDateAndTime),
+  })).sort((left, right) => left.name.localeCompare(right.name));
+}
+
+function renderCustomers(selectedKey = '') {
+  const customers = customerGroups();
+  const selected = customers.find((customer) =>
+    String(customer.phone || customer.email || customer.name).toLowerCase() === selectedKey
+  ) || customers[0];
+  const rows = customers.map((customer) => {
+    const key = String(customer.phone || customer.email || customer.name).toLowerCase();
+    const spent = customer.appointments.reduce((total, appointment) =>
+      total + (isPaid(appointment) ? bookingPrice(appointment) : 0), 0);
+    return `<tr data-customer-key="${escapeHtml(key)}" class="cursor-pointer border-t border-dark-outline-variant hover:bg-dark-surface-container-high">
+      <td class="p-4 font-medium text-warm-white">${escapeHtml(customer.name)}</td>
+      <td class="p-4 text-dark-on-surface-variant">${escapeHtml(customer.phone)}${customer.email ? `<br>${escapeHtml(customer.email)}` : ''}</td>
+      <td class="p-4 text-right font-mono text-warm-white">${customer.appointments.length}</td>
+      <td class="p-4 text-right font-mono text-gold-soft">${formatMoney(spent)}</td>
+    </tr>`;
+  }).join('');
+  const selectedSpent = selected?.appointments.reduce((total, appointment) =>
+    total + (isPaid(appointment) ? bookingPrice(appointment) : 0), 0) || 0;
+  const history = selected?.appointments.slice().reverse().map((appointment) => `
+    <li class="flex justify-between gap-3 border-t border-dark-outline-variant py-3 text-sm">
+      <span>${escapeHtml(appointment.Service)}<br><span class="text-xs text-dark-on-surface-variant">${escapeHtml(formatDate(appointment.Date))} · ${escapeHtml(formatTime(appointment.Time))}</span></span>
+      <span class="font-mono text-gold-soft">${formatMoney(bookingPrice(appointment))}</span>
+    </li>`).join('') || '';
+  main.innerHTML = `${renderHeader('Customers', 'Customer details are derived from completed and confirmed bookings.')}
+    <section class="grid gap-5 xl:grid-cols-5">
+      <div class="overflow-x-auto rounded-md border border-dark-outline-variant bg-dark-surface-container xl:col-span-3">
+        <table class="w-full min-w-[560px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
+          <th class="p-4">Customer</th><th class="p-4">Contact</th><th class="p-4 text-right">Visits</th><th class="p-4 text-right">Paid</th>
+        </tr></thead><tbody>${rows || `<tr><td colspan="4">${renderEmpty('No customers yet. Customer records appear after the first booking.')}</td></tr>`}</tbody></table>
+      </div>
+      <aside class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5 xl:col-span-2">
+        ${selected ? `<h2 class="font-headline text-2xl text-warm-white">${escapeHtml(selected.name)}</h2>
+          <p class="mt-2 text-sm text-dark-on-surface-variant">${escapeHtml(selected.phone)}${selected.email ? ` · ${escapeHtml(selected.email)}` : ''}</p>
+          <p class="mt-4 text-sm text-dark-on-surface-variant">${selected.appointments.length} appointments · ${formatMoney(selectedSpent)} paid</p>
+          <h3 class="mt-6 font-medium text-warm-white">Appointment history</h3><ul class="mt-2">${history}</ul>`
+          : renderEmpty('Select a customer to see their history.')}</aside>
+    </section>`;
+  main.querySelectorAll('[data-customer-key]').forEach((row) => row.addEventListener('click', () => renderCustomers(row.dataset.customerKey)));
+}
+
+function renderPayments() {
+  const paid = data.appointments.filter(isPaid);
+  const revenue = paid.reduce((sum, appointment) => sum + bookingPrice(appointment), 0);
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const currentMonthPaid = paid.filter((appointment) => String(appointment.Date).startsWith(currentMonth));
+  const currentMonthRevenue = currentMonthPaid.reduce((sum, appointment) => sum + bookingPrice(appointment), 0);
+  const pending = data.pendingPayments;
+  const rows = data.appointments.slice().sort(byDateAndTime).reverse().map((appointment) => `
+    <tr class="border-t border-dark-outline-variant">
+      <td class="p-4 text-warm-white">${escapeHtml(appointment.Name)}</td>
+      <td class="p-4 text-dark-on-surface-variant">${escapeHtml(appointment.Service)}</td>
+      <td class="p-4 font-mono text-sm text-dark-on-surface-variant">${escapeHtml(formatDate(appointment.Date))} · ${escapeHtml(formatTime(appointment.Time))}</td>
+      <td class="p-4 text-right font-mono text-warm-white">${formatMoney(bookingPrice(appointment))}</td>
+      <td class="p-4 text-right text-sm capitalize text-dark-on-surface-variant">${escapeHtml(appointment.PaymentStatus || 'paid')}</td>
+    </tr>`).join('');
+  main.innerHTML = `${renderHeader('Payments & Revenue', 'Revenue includes Stripe payments confirmed by the payment webhook. Free demo bookings are recorded as $0.')}
+    <section class="grid gap-4 sm:grid-cols-3">
+      ${renderKpi('Paid revenue', formatMoney(revenue))}
+      ${renderKpi('Revenue this month', formatMoney(currentMonthRevenue))}
+      ${renderKpi('Paid appointments', paid.length)}
+    </section>
+    <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container">
+      <div class="border-b border-dark-outline-variant p-5"><h2 class="font-headline text-xl text-warm-white">Payment history</h2><p class="text-sm text-dark-on-surface-variant">${pending} checkout${pending === 1 ? '' : 's'} awaiting payment</p></div>
+      <div class="overflow-x-auto"><table class="w-full min-w-[700px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
+        <th class="p-4">Customer</th><th class="p-4">Service</th><th class="p-4">Date</th><th class="p-4 text-right">Amount</th><th class="p-4 text-right">Status</th>
+      </tr></thead><tbody>${rows || `<tr><td colspan="5">${renderEmpty('No payments or bookings yet.')}</td></tr>`}</tbody></table></div>
+    </section>`;
+}
+
+function renderServices() {
+  const serviceStats = (service) => {
+    const appointments = appointmentsForService(service).filter((appointment) => bookingStatus(appointment) !== 'canceled');
+    const revenue = appointments.filter(isPaid).reduce((sum, appointment) => sum + bookingPrice(appointment), 0);
+    return { appointments: appointments.length, revenue };
+  };
+  const rows = data.services.map((service) => {
+    const stats = serviceStats(service);
+    return `<tr class="border-t border-dark-outline-variant align-top">
+      <td class="p-4"><p class="font-medium text-warm-white">${escapeHtml(service.title)}</p><p class="mt-1 text-sm text-dark-on-surface-variant">${escapeHtml(service.description)}</p></td>
+      <td class="p-4 text-dark-on-surface-variant">${Number(service.duration_minutes)} min</td>
+      <td class="p-4 font-mono text-gold-soft">${formatMoney(servicePrice(service))}</td>
+      <td class="p-4"><label class="inline-flex items-center gap-2 text-sm text-warm-white"><input data-visible="${escapeHtml(service.id)}" type="checkbox" ${service.is_visible ? 'checked' : ''} class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-gold-soft"><span>${service.is_visible ? 'Visible' : 'Hidden'}</span></label>
+        <p class="mt-1 text-xs text-dark-on-surface-variant">${service.is_published ? 'Published' : 'Draft'}</p></td>
+      <td class="p-4 text-sm text-dark-on-surface-variant">${stats.appointments} booked · ${formatMoney(stats.revenue)}</td>
+      <td class="p-4 text-right"><div class="flex justify-end gap-2">
+        <button data-edit-service="${escapeHtml(service.id)}" class="rounded border border-dark-outline-variant px-3 py-1.5 text-warm-white hover:border-gold-soft">Edit</button>
+        ${service.is_published ? '' : `<button data-publish-service="${escapeHtml(service.id)}" class="rounded border border-gold-soft px-3 py-1.5 text-gold-soft">Publish</button>`}
+        <button data-delete-service="${escapeHtml(service.id)}" class="rounded border border-red-900 px-3 py-1.5 text-red-200">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  main.innerHTML = `${renderHeader('Services', 'Edit your catalog. Hidden services remain in this list but are not bookable by customers.')}
+    <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
+      <h2 id="service-form-heading" class="font-headline text-xl text-warm-white">Add and publish a service</h2>
+      <form id="service-form" class="mt-4 grid gap-4 sm:grid-cols-2">
+        <input id="service-id" type="hidden">
+        <label class="text-sm text-dark-on-surface-variant">Title<input id="service-title" required maxlength="100" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <label class="text-sm text-dark-on-surface-variant">Duration (minutes)<input id="service-duration" type="number" min="5" max="720" step="5" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <label class="text-sm text-dark-on-surface-variant sm:col-span-2">Description<textarea id="service-description" maxlength="1000" rows="2" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></textarea></label>
+        <label class="text-sm text-dark-on-surface-variant">Price (USD)<input id="service-price" type="number" min="0" step="0.01" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <label class="flex items-center gap-2 self-end text-sm text-warm-white"><input id="service-visible" type="checkbox" checked class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-gold-soft">Visible and bookable after publishing</label>
+        <div class="flex gap-2 sm:col-span-2"><button id="service-submit" class="rounded bg-dark-secondary px-4 py-2 font-medium text-dark-on-secondary hover:bg-gold">Publish service</button>
+          <button id="service-reset" type="reset" class="rounded border border-dark-outline-variant px-4 py-2 text-warm-white">Clear</button></div>
+      </form>
+      <p id="service-feedback" class="mt-3 text-sm" role="status"></p>
+    </section>
+    <section class="overflow-x-auto rounded-md border border-dark-outline-variant bg-dark-surface-container">
+      <table class="w-full min-w-[850px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
+        <th class="p-4">Service</th><th class="p-4">Duration</th><th class="p-4">Price</th><th class="p-4">Visibility</th><th class="p-4">Bookings / paid</th><th class="p-4"></th>
+      </tr></thead><tbody>${rows || `<tr><td colspan="6">${renderEmpty('No services yet. Add and publish a service above.')}</td></tr>`}</tbody></table>
+    </section>`;
+
+  const form = document.getElementById('service-form');
+  const feedback = document.getElementById('service-feedback');
+  form.addEventListener('reset', () => {
+    document.getElementById('service-id').value = '';
+    document.getElementById('service-visible').checked = true;
+    document.getElementById('service-form-heading').textContent = 'Add and publish a service';
+    document.getElementById('service-submit').textContent = 'Publish service';
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const id = document.getElementById('service-id').value;
+    const payload = {
+      id: id || undefined,
+      title: document.getElementById('service-title').value.trim(),
+      description: document.getElementById('service-description').value.trim(),
+      durationMinutes: Number(document.getElementById('service-duration').value),
+      priceCents: Math.round(Number(document.getElementById('service-price').value) * 100),
+      isVisible: document.getElementById('service-visible').checked,
+      isPublished: true,
+    };
+    try {
+      await runAction(id ? 'updateService' : 'createService', payload);
+      feedback.textContent = 'Service published and saved.';
+      feedback.className = 'mt-3 text-sm text-emerald-300';
+      await loadPage();
+    } catch (error) {
+      feedback.textContent = error instanceof Error ? error.message : 'Could not save this service.';
+      feedback.className = 'mt-3 text-sm text-red-300';
+    }
+  });
+  main.querySelectorAll('[data-edit-service]').forEach((button) => button.addEventListener('click', () => {
+    const service = data.services.find((item) => item.id === button.dataset.editService);
+    if (!service) return;
+    document.getElementById('service-id').value = service.id;
+    document.getElementById('service-title').value = service.title;
+    document.getElementById('service-description').value = service.description;
+    document.getElementById('service-duration').value = service.duration_minutes;
+    document.getElementById('service-price').value = (servicePrice(service) / 100).toFixed(2);
+    document.getElementById('service-visible').checked = service.is_visible;
+    document.getElementById('service-form-heading').textContent = 'Edit service';
+    document.getElementById('service-submit').textContent = 'Save and publish';
+    document.getElementById('service-form-heading').scrollIntoView({ behavior: 'smooth' });
+  }));
+  main.querySelectorAll('[data-visible]').forEach((checkbox) => checkbox.addEventListener('change', async () => {
+    const service = data.services.find((item) => item.id === checkbox.dataset.visible);
+    if (!service) return;
+    try {
+      await runAction('updateService', {
+        id: service.id,
+        title: service.title,
+        description: service.description,
+        durationMinutes: service.duration_minutes,
+        priceCents: servicePrice(service),
+        isVisible: checkbox.checked,
+        isPublished: service.is_published,
+      });
+      await loadPage();
+    } catch (error) {
+      reportError(error);
+      checkbox.checked = !checkbox.checked;
+    }
+  }));
+  main.querySelectorAll('[data-publish-service]').forEach((button) => button.addEventListener('click', async () => {
+    const service = data.services.find((item) => item.id === button.dataset.publishService);
+    if (!service) return;
+    try {
+      await runAction('updateService', {
+        id: service.id,
+        title: service.title,
+        description: service.description,
+        durationMinutes: service.duration_minutes,
+        priceCents: servicePrice(service),
+        isVisible: service.is_visible,
+        isPublished: true,
+      });
+      await loadPage();
+    } catch (error) {
+      reportError(error);
+    }
+  }));
+  main.querySelectorAll('[data-delete-service]').forEach((button) => button.addEventListener('click', async () => {
+    if (!window.confirm('Delete this service from the barber catalog and customer booking page? Past appointments will keep their saved service details.')) return;
+    try {
+      await runAction('deleteService', { id: button.dataset.deleteService });
+      await loadPage();
+    } catch (error) {
+      reportError(error);
+    }
+  }));
+}
+
+function renderSettings() {
+  const promos = data.promos.map((promo) => `<li class="flex flex-wrap items-center justify-between gap-3 border-t border-dark-outline-variant py-3">
+    <div><p class="font-mono text-warm-white">${escapeHtml(promo.code)}</p><p class="text-xs text-dark-on-surface-variant">${Number(promo.percent_off)}% off · ${promo.is_active ? 'Active' : 'Inactive'}</p></div>
+    <div class="flex gap-2"><button data-toggle-promo="${escapeHtml(promo.id)}" data-active="${String(promo.is_active)}" class="rounded border border-dark-outline-variant px-3 py-1 text-sm text-warm-white">${promo.is_active ? 'Deactivate' : 'Activate'}</button>
+      <button data-delete-promo="${escapeHtml(promo.id)}" class="rounded border border-red-900 px-3 py-1 text-sm text-red-200">Delete</button></div>
+  </li>`).join('');
+  main.innerHTML = `${renderHeader('Business Settings', 'Manage customer promo codes and the temporary demo booking bypass.')}
+    <section class="rounded-md border border-amber-700 bg-dark-surface-container p-5">
+      <h2 class="font-headline text-xl text-warm-white">Temporary test55% free booking</h2>
+      <p class="mt-2 text-sm text-dark-on-surface-variant">While enabled, anyone who enters this code can book for free. Turn it off as soon as the demo is over.</p>
+      <label class="mt-4 flex items-center gap-3 text-warm-white"><input id="test55-toggle" type="checkbox" ${data.test55Enabled ? 'checked' : ''} class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-gold-soft"><span>${data.test55Enabled ? 'Enabled' : 'Disabled'}</span></label>
+      <p id="test55-feedback" class="mt-2 text-sm" role="status"></p>
+    </section>
+    <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
+      <h2 class="font-headline text-xl text-warm-white">Create a percentage promo code</h2>
+      <form id="promo-form" class="mt-4 grid gap-4 sm:grid-cols-[1fr_160px_auto]">
+        <label class="text-sm text-dark-on-surface-variant">Promo code<input id="promo-new-code" required minlength="2" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,31}" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest uppercase text-warm-white"></label>
+        <label class="text-sm text-dark-on-surface-variant">Percent off<input id="promo-new-percent" type="number" min="1" max="100" step="1" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <button class="self-end rounded bg-dark-secondary px-4 py-2 font-medium text-dark-on-secondary hover:bg-gold">Create promo</button>
+      </form>
+      <p id="promo-feedback" class="mt-3 text-sm" role="status"></p>
+      <h3 class="mt-6 font-medium text-warm-white">Your promo codes</h3>
+      <ul class="mt-2">${promos || renderEmpty('No promo codes created yet.')}</ul>
+    </section>`;
+  const toggle = document.getElementById('test55-toggle');
+  toggle.addEventListener('change', async () => {
+    const feedback = document.getElementById('test55-feedback');
+    toggle.disabled = true;
+    try {
+      await runAction('setTest55Enabled', { enabled: toggle.checked });
+      feedback.textContent = toggle.checked ? 'Test booking bypass enabled.' : 'Test booking bypass disabled.';
+      feedback.className = 'mt-2 text-sm text-emerald-300';
+      await loadPage();
+    } catch (error) {
+      toggle.checked = !toggle.checked;
+      feedback.textContent = error instanceof Error ? error.message : 'Could not update the test code setting.';
+      feedback.className = 'mt-2 text-sm text-red-300';
+      toggle.disabled = false;
+    }
+  });
+  document.getElementById('promo-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const feedback = document.getElementById('promo-feedback');
+    try {
+      await runAction('createPromo', {
+        code: document.getElementById('promo-new-code').value.trim(),
+        percentOff: Number(document.getElementById('promo-new-percent').value),
+        isActive: true,
+      });
+      feedback.textContent = 'Promo code created.';
+      feedback.className = 'mt-3 text-sm text-emerald-300';
+      await loadPage();
+    } catch (error) {
+      feedback.textContent = error instanceof Error ? error.message : 'Could not create promo code.';
+      feedback.className = 'mt-3 text-sm text-red-300';
+    }
+  });
+  main.querySelectorAll('[data-toggle-promo]').forEach((button) => button.addEventListener('click', async () => {
+    const promo = data.promos.find((item) => item.id === button.dataset.togglePromo);
+    if (!promo) return;
+    try {
+      await runAction('updatePromo', {
+        id: promo.id,
+        code: promo.code,
+        percentOff: promo.percent_off,
+        isActive: !promo.is_active,
+      });
+      await loadPage();
+    } catch (error) {
+      reportError(error);
+    }
+  }));
+  main.querySelectorAll('[data-delete-promo]').forEach((button) => button.addEventListener('click', async () => {
+    if (!window.confirm('Delete this promo code?')) return;
+    try {
+      await runAction('deletePromo', { id: button.dataset.deletePromo });
+      await loadPage();
+    } catch (error) {
+      reportError(error);
+    }
+  }));
+}
+
+async function managerRequest(body) {
+  const { data: result, error } = await client.functions.invoke('manage-dashboard', { body });
+  if (error) {
+    let message = error.message;
+    if (error.context instanceof Response) {
+      try {
+        const responseBody = await error.context.clone().json();
+        if (typeof responseBody?.error === 'string') message = responseBody.error;
+      } catch (parseError) {
+        console.error('Could not read the dashboard error response.', parseError);
+      }
+    }
+    throw new Error(message);
+  }
+  if (result?.error) throw new Error(result.error);
+  return result;
+}
+
+async function runAction(action, payload = {}) {
+  return await managerRequest({ action, payload });
+}
+
+function reportError(error) {
+  console.error('Dashboard action failed.', error);
+  const existing = main.querySelector('[role="alert"]');
+  if (existing) existing.remove();
+  main.insertAdjacentHTML('afterbegin', messageBox(
+    error instanceof Error ? error.message : 'The requested change could not be completed.',
+    true,
+  ));
+}
+
+function renderPage() {
+  setAppointmentBadge();
+  if (page === 'dashboard.html') renderOverview();
+  else if (page === 'calender.html') renderCalendar();
+  else if (page === 'appointments.html') renderAppointments();
+  else if (page === 'customers.html') renderCustomers();
+  else if (page === 'servicesmgmnt.html') renderServices();
+  else if (page === 'payments.html') renderPayments();
+  else if (page === 'settings.html') renderSettings();
+}
+
+async function loadPage() {
+  const result = await managerRequest({ action: 'dashboardData', payload: {} });
+  data = {
+    appointments: (result.appointments || []).filter((appointment) =>
+      ['confirmed', 'completed', 'canceled'].includes(bookingStatus(appointment))
+    ),
+    services: result.services || [],
+    promos: result.promos || [],
+    test55Enabled: result.test55Enabled === true,
+    pendingPayments: (result.appointments || []).filter((appointment) =>
+      appointment.PaymentStatus === 'pending'
+    ).length,
+  };
+  renderPage();
+  main.style.visibility = 'visible';
+}
+
+async function initialize() {
+  try {
+    client = getSupabaseClient();
+    const { data: sessionData, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (!sessionData.session) {
+      window.location.assign('/barber/login.html');
+      return;
+    }
+    await loadPage();
+    window.setInterval(async () => {
+      const activeElement = document.activeElement;
+      const editing = activeElement instanceof HTMLInputElement ||
+        activeElement instanceof HTMLTextAreaElement ||
+        activeElement instanceof HTMLSelectElement;
+      if (document.hidden || editing) return;
+      try {
+        await loadPage();
+      } catch (error) {
+        reportError(error);
+      }
+    }, 30000);
+  } catch (error) {
+    console.error('Could not load barber dashboard data.', error);
+    main.innerHTML = `${renderHeader('Dashboard data unavailable')}
+      ${messageBox(error instanceof Error ? error.message : 'Could not load dashboard data.', true)}
+      <p class="text-sm text-dark-on-surface-variant">Check your Supabase configuration and deployed dashboard function, then reload.</p>`;
+    main.style.visibility = 'visible';
+  }
+}
+
+initialize();

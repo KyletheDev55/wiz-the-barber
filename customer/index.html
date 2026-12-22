@@ -148,6 +148,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
   </style>
+  <style>#services { visibility: hidden; }</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -269,11 +270,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </h2>
             </div>
             <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-              Most-booked appointments with Wiz the Barber—from crisp line ups and men&#39;s cuts to full wash and retwist sessions.
+              Featured appointments with Wiz the Barber—from crisp line ups and precision cuts to a complete haircut with beard detailing.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <div data-service-grid="featured" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
             <!-- COMPONENT: card-action -->
             <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-gold">
               <header class="flex items-start justify-between gap-gutter-md">
@@ -585,6 +586,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
   </script>
+  <script type="module" src="/src/customer-catalog.js"></script>
 
 
 </body></html>

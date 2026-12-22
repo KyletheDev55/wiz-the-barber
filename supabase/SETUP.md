@@ -1,0 +1,52 @@
+# Supabase and Stripe setup
+
+## 1. Configure the customer site
+
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the Supabase project. Restart `npm run dev` after changing local environment values.
+
+## 2. Apply the database changes
+
+Install the Supabase CLI, log in, link the project shown in `supabase/config.toml`, then apply migrations:
+
+```powershell
+supabase login
+supabase link --project-ref hwgibdllpiqofgsuzldc
+supabase db push
+```
+
+The migration adds the published services catalog, promo codes, test-code setting, and payment/booking fields to the existing `Appointments` table. It seeds the current service menu if those service titles do not already exist.
+
+## 3. Configure server-only secrets
+
+In Supabase Authentication, copy the barber account's user ID. Set that ID and the server-side Stripe values as Supabase function secrets. Do not put these values in `.env.local`, browser code, or source control.
+
+```powershell
+supabase secrets set BARBER_USER_ID=your-barber-user-uuid STRIPE_SECRET_KEY=your-stripe-secret-key STRIPE_WEBHOOK_SECRET=your-webhook-signing-secret APP_BASE_URL=https://your-site-host
+```
+
+`APP_BASE_URL` is the site's origin without a trailing slash. For local testing, use the Vite origin, such as `http://127.0.0.1:5173`.
+
+## 4. Deploy the Edge Functions
+
+```powershell
+supabase functions deploy create-checkout
+supabase functions deploy manage-dashboard
+supabase functions deploy stripe-webhook
+supabase functions deploy create-appointment
+```
+
+The old `create-appointment` endpoint is retained only to return a retired-endpoint response; new bookings go through `create-checkout`.
+
+## 5. Configure Stripe webhooks
+
+In Stripe's Developers → Webhooks, add this endpoint:
+
+```text
+https://hwgibdllpiqofgsuzldc.supabase.co/functions/v1/stripe-webhook
+```
+
+Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`. Save the endpoint's signing secret as `STRIPE_WEBHOOK_SECRET`. Use test-mode Stripe keys and a test-mode webhook while testing.
+
+For a Stripe test-mode card payment, use card number `4242 4242 4242 4242`, any future expiry date, and any three-digit CVC. Never use this test number with live-mode keys.
+
+After deployment, the barber can sign in to the dashboard. The `test55%` code is initially enabled for the requested demo; turn it off from Barber Dashboard → Settings as soon as the demo is finished. While enabled, anyone who knows the code can book for free.

@@ -148,6 +148,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
   </style>
+  <style>#book-form { visibility: hidden; }</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -571,7 +572,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const supabaseFunctionUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-appointment`;
     const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-    appointmentButton.addEventListener('click', async () => {
+    if (false) appointmentButton.addEventListener('click', async () => {
       if (!import.meta.env.VITE_SUPABASE_URL || !supabasePublishableKey) {
         bookingFeedback.textContent = 'Booking service is not configured. Add the public Supabase URL and publishable key to .env.local.';
         bookingFeedback.className = 'font-body text-body-md text-center text-light-error';
@@ -643,6 +644,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     });
   </script>
+  <script type="module" src="/src/booking-page.js"></script>
 
 
 </body></html>

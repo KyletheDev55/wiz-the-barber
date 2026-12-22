@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseClient } from './supabase-client.js';
 
 const loginForm = document.getElementById('barber-login-form');
 const emailInput = document.getElementById('email-input');
@@ -83,7 +83,7 @@ async function restoreSession() {
   }
 
   try {
-    supabase = createClient(url, publishableKey);
+    supabase = getSupabaseClient();
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     setSignedInUser(data.session?.user ?? null);

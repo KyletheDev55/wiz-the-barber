@@ -148,6 +148,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
   </style>
+  <style>main { visibility: hidden; }</style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -233,7 +234,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Precision cuts, beard detailing, tapers, and cleanups.</p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <div data-service-grid="haircuts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
 
             <!-- Service 1: Men's Cut -->
             <!-- COMPONENT: card-action -->
@@ -381,7 +382,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Loc Care, Color &amp; House Calls</h2>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <div data-service-grid="specialty" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
             <!-- Wash and Retwist -->
             <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-gold">
               <header class="flex items-start justify-between gap-gutter-md">
@@ -505,6 +506,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
   </script>
+  <script type="module" src="/src/customer-catalog.js"></script>
 
 
 </body></html>
