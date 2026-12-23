@@ -10,7 +10,9 @@ const main = document.querySelector('main');
 let client;
 const page = window.location.pathname.split('/').pop();
 let data;
-let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let calendarDate = new Date();
+calendarDate.setHours(0, 0, 0, 0);
+let calendarView = 'daily';
 
 function messageBox(message, error = false) {
   return `<p class="rounded border ${error ? 'border-red-500 text-red-200' : 'border-dark-outline-variant text-dark-on-surface-variant'} p-3" role="${error ? 'alert' : 'status'}">${escapeHtml(message)}</p>`;
@@ -169,37 +171,110 @@ function renderAppointments() {
 }
 
 function renderCalendar() {
-  const year = calendarMonth.getFullYear();
-  const month = calendarMonth.getMonth();
-  const firstDay = new Date(year, month, 1);
-  const start = new Date(year, month, 1 - firstDay.getDay());
-  const days = Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(start);
-    date.setDate(start.getDate() + index);
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    const items = data.appointments.filter((appointment) =>
-      appointment.Date === key && bookingStatus(appointment) !== 'canceled'
-    ).sort(byDateAndTime);
-    return `<article class="min-h-28 rounded border ${date.getMonth() === month ? 'border-dark-outline-variant bg-dark-surface-container' : 'border-dark-outline-variant/50 bg-dark-surface-container-low opacity-60'} p-2">
-      <p class="mb-1 font-mono text-xs ${date.getMonth() === month ? 'text-warm-white' : 'text-dark-on-surface-variant'}">${date.getDate()}</p>
-      ${items.map((appointment) => `<p title="${escapeHtml(appointment.Name)} · ${escapeHtml(appointment.Service)}" class="mb-1 truncate rounded bg-dark-secondary-container px-1.5 py-1 text-xs text-dark-on-secondary-container">${escapeHtml(formatTime(appointment.Time))} ${escapeHtml(appointment.Name)}</p>`).join('')}
+  const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const dateLabel = (date, options) => date.toLocaleDateString('en-US', options);
+  const appointmentsOn = (date) => data.appointments.filter((appointment) =>
+    appointment.Date === dateKey(date) && bookingStatus(appointment) !== 'canceled'
+  ).sort(byDateAndTime);
+  const appointmentCard = (appointment) => `
+    <article class="rounded border border-dark-outline-variant bg-dark-surface-container p-3">
+      <div class="flex items-start justify-between gap-3">
+        <p class="font-mono text-sm text-gold-soft">${escapeHtml(formatTime(appointment.Time))}</p>
+        <span class="rounded-full bg-dark-secondary-container px-2 py-0.5 text-xs capitalize text-dark-on-secondary-container">${escapeHtml(bookingStatus(appointment))}</span>
+      </div>
+      <p class="mt-1 font-medium text-warm-white">${escapeHtml(appointment.Name)}</p>
+      <p class="mt-1 text-sm text-dark-on-surface-variant">${escapeHtml(appointment.Service)}</p>
     </article>`;
-  }).join('');
-  main.innerHTML = `${renderHeader('Calendar', 'Bookings shown on their appointment date.')}
-    <div class="flex items-center justify-between">
-      <button id="calendar-prev" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Previous</button>
-      <h2 class="font-headline text-xl text-warm-white">${escapeHtml(calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))}</h2>
-      <button id="calendar-next" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Next</button>
+  const weekStart = new Date(calendarDate);
+  weekStart.setDate(calendarDate.getDate() - calendarDate.getDay());
+  const weekDates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    return date;
+  });
+  const monthStart = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1);
+  const monthGridStart = new Date(monthStart);
+  monthGridStart.setDate(1 - monthStart.getDay());
+  const monthDates = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(monthGridStart);
+    date.setDate(monthGridStart.getDate() + index);
+    return date;
+  });
+  let viewMarkup;
+  if (calendarView === 'daily') {
+    viewMarkup = `<section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-4">
+        <h2 class="font-headline text-xl text-warm-white">${escapeHtml(dateLabel(calendarDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</h2>
+        <div class="mt-4 grid gap-3">${appointmentsOn(calendarDate).map(appointmentCard).join('') || renderEmpty('No appointments booked for this day.')}</div>
+      </section>`;
+  } else if (calendarView === 'weekly') {
+    viewMarkup = `<section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-7">${weekDates.map((date) => {
+        const appointments = appointmentsOn(date);
+        return `<article class="min-h-40 rounded-md border border-dark-outline-variant bg-dark-surface-container p-3">
+          <h2 class="font-medium text-warm-white">${escapeHtml(dateLabel(date, { weekday: 'short' }))} <span class="font-mono text-sm text-dark-on-surface-variant">${date.getDate()}</span></h2>
+          <div class="mt-3 grid gap-2">${appointments.map(appointmentCard).join('') || '<p class="text-sm text-dark-on-surface-variant">No appointments</p>'}</div>
+        </article>`;
+      }).join('')}</section>`;
+  } else {
+    viewMarkup = `<div class="grid grid-cols-7 text-center text-xs uppercase text-dark-on-surface-variant">
+        ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => `<p class="py-2">${day}</p>`).join('')}
+      </div>
+      <section class="grid grid-cols-7 gap-1">${monthDates.map((date) => {
+        const inMonth = date.getMonth() === calendarDate.getMonth();
+        const appointments = appointmentsOn(date);
+        return `<article aria-label="${escapeHtml(dateLabel(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}" class="min-h-24 overflow-hidden rounded border ${inMonth ? 'border-dark-outline-variant bg-dark-surface-container' : 'border-dark-outline-variant/50 bg-dark-surface-container-low opacity-60'} p-1.5 sm:min-h-28 sm:p-2">
+          <p class="mb-1 font-mono text-xs ${inMonth ? 'text-warm-white' : 'text-dark-on-surface-variant'}">${date.getDate()}</p>
+          <div class="grid gap-1">${appointments.map((appointment) => `
+            <p title="${escapeHtml(appointment.Name)} · ${escapeHtml(appointment.Service)}" class="truncate rounded bg-dark-secondary-container px-1 py-0.5 text-[10px] text-dark-on-secondary-container sm:text-xs">
+              ${escapeHtml(formatTime(appointment.Time))} ${escapeHtml(appointment.Name)}
+            </p>`).join('')}</div>
+        </article>`;
+      }).join('')}</section>`;
+  }
+  const rangeLabel = calendarView === 'daily'
+    ? dateLabel(calendarDate, { month: 'long', day: 'numeric', year: 'numeric' })
+    : calendarView === 'weekly'
+      ? `${dateLabel(weekDates[0], { month: 'short', day: 'numeric' })} – ${dateLabel(weekDates[6], { month: 'short', day: 'numeric', year: 'numeric' })}`
+      : dateLabel(calendarDate, { month: 'long', year: 'numeric' });
+  const period = calendarView === 'daily' ? 'day' : calendarView === 'weekly' ? 'week' : 'month';
+
+  main.innerHTML = `${renderHeader('Calendar', 'View appointments by day, week, or month.')}
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="inline-flex rounded border border-dark-outline-variant bg-dark-surface-container-lowest p-1" role="group" aria-label="Calendar view">
+        <button type="button" data-calendar-view="daily" aria-pressed="${calendarView === 'daily'}" class="rounded px-3.5 py-1.5 text-sm ${calendarView === 'daily' ? 'bg-dark-secondary text-dark-on-secondary' : 'text-dark-on-surface-variant hover:text-warm-white'}">Daily</button>
+        <button type="button" data-calendar-view="weekly" aria-pressed="${calendarView === 'weekly'}" class="rounded px-3.5 py-1.5 text-sm ${calendarView === 'weekly' ? 'bg-dark-secondary text-dark-on-secondary' : 'text-dark-on-surface-variant hover:text-warm-white'}">Weekly</button>
+        <button type="button" data-calendar-view="monthly" aria-pressed="${calendarView === 'monthly'}" class="rounded px-3.5 py-1.5 text-sm ${calendarView === 'monthly' ? 'bg-dark-secondary text-dark-on-secondary' : 'text-dark-on-surface-variant hover:text-warm-white'}">Monthly</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="calendar-prev" type="button" aria-label="Previous ${period}" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Previous</button>
+        <button id="calendar-today" type="button" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Today</button>
+        <button id="calendar-next" type="button" aria-label="Next ${period}" class="rounded border border-dark-outline-variant px-3 py-2 text-warm-white">Next</button>
+      </div>
+      <h2 class="w-full text-center font-headline text-xl text-warm-white sm:w-auto">${escapeHtml(rangeLabel)}</h2>
     </div>
-    <div class="grid grid-cols-7 gap-1 text-center text-xs uppercase text-dark-on-surface-variant">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => `<p class="py-2">${day}</p>`).join('')}</div>
-    <section class="grid grid-cols-7 gap-1">${days}</section>
-    ${data.appointments.length ? '' : messageBox('No appointments have been booked yet.')}`;
+    ${viewMarkup}`;
+  main.querySelectorAll('[data-calendar-view]').forEach((button) => button.addEventListener('click', () => {
+    calendarView = button.dataset.calendarView;
+    renderCalendar();
+  }));
   document.getElementById('calendar-prev').addEventListener('click', () => {
-    calendarMonth = new Date(year, month - 1, 1);
+    if (calendarView === 'monthly') {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+    } else {
+      calendarDate.setDate(calendarDate.getDate() - (calendarView === 'daily' ? 1 : 7));
+    }
     renderCalendar();
   });
   document.getElementById('calendar-next').addEventListener('click', () => {
-    calendarMonth = new Date(year, month + 1, 1);
+    if (calendarView === 'monthly') {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+    } else {
+      calendarDate.setDate(calendarDate.getDate() + (calendarView === 'daily' ? 1 : 7));
+    }
+    renderCalendar();
+  });
+  document.getElementById('calendar-today').addEventListener('click', () => {
+    calendarDate = new Date();
+    calendarDate.setHours(0, 0, 0, 0);
     renderCalendar();
   });
 }
@@ -315,34 +390,97 @@ function renderServices() {
       </div></td>
     </tr>`;
   }).join('');
-  main.innerHTML = `${renderHeader('Services', 'Edit your catalog. Hidden services remain in this list but are not bookable by customers.')}
-    <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
-      <h2 id="service-form-heading" class="font-headline text-xl text-warm-white">Add and publish a service</h2>
-      <form id="service-form" class="mt-4 grid gap-4 sm:grid-cols-2">
-        <input id="service-id" type="hidden">
-        <label class="text-sm text-dark-on-surface-variant">Title<input id="service-title" required maxlength="100" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
-        <label class="text-sm text-dark-on-surface-variant">Duration (minutes)<input id="service-duration" type="number" min="5" max="720" step="5" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
-        <label class="text-sm text-dark-on-surface-variant sm:col-span-2">Description<textarea id="service-description" maxlength="1000" rows="2" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></textarea></label>
-        <label class="text-sm text-dark-on-surface-variant">Price (USD)<input id="service-price" type="number" min="0" step="0.01" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
-        <label class="flex items-center gap-2 self-end text-sm text-warm-white"><input id="service-visible" type="checkbox" checked class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-gold-soft">Visible and bookable after publishing</label>
-        <div class="flex gap-2 sm:col-span-2"><button id="service-submit" class="rounded bg-dark-secondary px-4 py-2 font-medium text-dark-on-secondary hover:bg-gold">Publish service</button>
-          <button id="service-reset" type="reset" class="rounded border border-dark-outline-variant px-4 py-2 text-warm-white">Clear</button></div>
-      </form>
-      <p id="service-feedback" class="mt-3 text-sm" role="status"></p>
-    </section>
+  main.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-4">
+      ${renderHeader('Services', 'Edit your catalog. Hidden services remain in this list but are not bookable by customers.')}
+      <button id="add-service" type="button" class="inline-flex items-center gap-2 rounded bg-dark-secondary px-4 py-2.5 font-medium text-dark-on-secondary hover:bg-gold">
+        <span aria-hidden="true">+</span> Add Service
+      </button>
+    </div>
     <section class="overflow-x-auto rounded-md border border-dark-outline-variant bg-dark-surface-container">
       <table class="w-full min-w-[850px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
         <th class="p-4">Service</th><th class="p-4">Duration</th><th class="p-4">Price</th><th class="p-4">Visibility</th><th class="p-4">Bookings / paid</th><th class="p-4"></th>
       </tr></thead><tbody>${rows || `<tr><td colspan="6">${renderEmpty('No services yet. Add and publish a service above.')}</td></tr>`}</tbody></table>
-    </section>`;
+    </section>
+    <div id="service-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4">
+      <section role="dialog" aria-modal="true" aria-labelledby="service-modal-heading" class="my-auto w-full max-w-2xl rounded-md border border-dark-outline-variant bg-dark-surface-container p-5 shadow-2xl">
+        <div class="flex items-start justify-between gap-4">
+          <div><p class="font-mono text-xs uppercase tracking-widest text-gold-soft">Service catalog</p>
+            <h2 id="service-modal-heading" class="mt-1 font-headline text-2xl text-warm-white">Add and publish a service</h2></div>
+          <button id="service-modal-close" type="button" aria-label="Close dialog" class="rounded border border-dark-outline-variant px-3 py-1.5 text-warm-white hover:border-gold-soft">Close</button>
+        </div>
+        <form id="service-form" class="mt-5 grid gap-4 sm:grid-cols-2">
+          <input id="service-id" type="hidden">
+          <label class="text-sm text-dark-on-surface-variant">Title<input id="service-title" required maxlength="100" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+          <label class="text-sm text-dark-on-surface-variant">Duration (minutes)<input id="service-duration" type="number" min="5" max="720" step="5" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+          <label class="text-sm text-dark-on-surface-variant sm:col-span-2">Description<textarea id="service-description" maxlength="1000" rows="3" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></textarea></label>
+          <label class="text-sm text-dark-on-surface-variant">Price (USD)<input id="service-price" type="number" min="0" step="0.01" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+          <label class="flex items-center gap-2 self-end text-sm text-warm-white"><input id="service-visible" type="checkbox" checked class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-gold-soft">Visible to customers when published</label>
+          <p id="service-feedback" class="text-sm sm:col-span-2" role="status"></p>
+          <div class="flex justify-end gap-2 sm:col-span-2">
+            <button id="service-modal-cancel" type="button" class="rounded border border-dark-outline-variant px-4 py-2 text-warm-white">Cancel</button>
+            <button id="service-submit" class="rounded bg-dark-secondary px-4 py-2 font-medium text-dark-on-secondary hover:bg-gold">Publish service</button>
+          </div>
+        </form>
+      </section>
+    </div>`;
 
+  const modal = document.getElementById('service-modal');
   const form = document.getElementById('service-form');
   const feedback = document.getElementById('service-feedback');
-  form.addEventListener('reset', () => {
+  const submitButton = document.getElementById('service-submit');
+  const heading = document.getElementById('service-modal-heading');
+  let modalTrigger;
+  const closeModal = () => {
+    modal.hidden = true;
+    document.body.classList.remove('overflow-hidden');
+    modalTrigger?.focus();
+  };
+  const openModal = (service) => {
+    modalTrigger = document.activeElement;
+    form.reset();
     document.getElementById('service-id').value = '';
     document.getElementById('service-visible').checked = true;
-    document.getElementById('service-form-heading').textContent = 'Add and publish a service';
-    document.getElementById('service-submit').textContent = 'Publish service';
+    document.getElementById('service-title').value = '';
+    document.getElementById('service-description').value = '';
+    document.getElementById('service-duration').value = '';
+    document.getElementById('service-price').value = '';
+    feedback.textContent = '';
+    heading.textContent = service ? 'Edit service' : 'Add and publish a service';
+    submitButton.textContent = service ? 'Save and publish' : 'Publish service';
+    if (service) {
+      document.getElementById('service-id').value = service.id;
+      document.getElementById('service-title').value = service.title;
+      document.getElementById('service-description').value = service.description;
+      document.getElementById('service-duration').value = service.duration_minutes;
+      document.getElementById('service-price').value = (servicePrice(service) / 100).toFixed(2);
+      document.getElementById('service-visible').checked = service.is_visible;
+    }
+    modal.hidden = false;
+    document.body.classList.add('overflow-hidden');
+    document.getElementById('service-title').focus();
+  };
+  document.getElementById('add-service').addEventListener('click', () => openModal());
+  document.getElementById('service-modal-close').addEventListener('click', closeModal);
+  document.getElementById('service-modal-cancel').addEventListener('click', closeModal);
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) closeModal();
+  });
+  modal.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeModal();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button:not(:disabled), input:not([type="hidden"]):not(:disabled), textarea:not(:disabled)')];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -356,28 +494,26 @@ function renderServices() {
       isVisible: document.getElementById('service-visible').checked,
       isPublished: true,
     };
+    submitButton.disabled = true;
     try {
       await runAction(id ? 'updateService' : 'createService', payload);
-      feedback.textContent = 'Service published and saved.';
-      feedback.className = 'mt-3 text-sm text-emerald-300';
+      closeModal();
       await loadPage();
     } catch (error) {
-      feedback.textContent = error instanceof Error ? error.message : 'Could not save this service.';
-      feedback.className = 'mt-3 text-sm text-red-300';
+      if (!modal.hidden) {
+        feedback.textContent = error instanceof Error ? error.message : 'Could not save this service.';
+        feedback.className = 'text-sm text-red-300 sm:col-span-2';
+      } else {
+        reportError(error);
+      }
+    } finally {
+      if (submitButton.isConnected) submitButton.disabled = false;
     }
   });
   main.querySelectorAll('[data-edit-service]').forEach((button) => button.addEventListener('click', () => {
     const service = data.services.find((item) => item.id === button.dataset.editService);
     if (!service) return;
-    document.getElementById('service-id').value = service.id;
-    document.getElementById('service-title').value = service.title;
-    document.getElementById('service-description').value = service.description;
-    document.getElementById('service-duration').value = service.duration_minutes;
-    document.getElementById('service-price').value = (servicePrice(service) / 100).toFixed(2);
-    document.getElementById('service-visible').checked = service.is_visible;
-    document.getElementById('service-form-heading').textContent = 'Edit service';
-    document.getElementById('service-submit').textContent = 'Save and publish';
-    document.getElementById('service-form-heading').scrollIntoView({ behavior: 'smooth' });
+    openModal(service);
   }));
   main.querySelectorAll('[data-visible]').forEach((checkbox) => checkbox.addEventListener('change', async () => {
     const service = data.services.find((item) => item.id === checkbox.dataset.visible);
@@ -585,7 +721,8 @@ async function initialize() {
       const editing = activeElement instanceof HTMLInputElement ||
         activeElement instanceof HTMLTextAreaElement ||
         activeElement instanceof HTMLSelectElement;
-      if (document.hidden || editing) return;
+      const dialogOpen = Boolean(main.querySelector('[role="dialog"]:not([hidden])'));
+      if (document.hidden || editing || dialogOpen) return;
       try {
         await loadPage();
       } catch (error) {
