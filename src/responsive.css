@@ -1,0 +1,180 @@
+:root {
+  --responsive-gutter: 1rem;
+  --responsive-section-space: 3rem;
+  --responsive-card-space: 1.25rem;
+  --responsive-content-width: 80rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+}
+
+img,
+picture,
+video,
+iframe,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+main,
+section,
+article,
+aside,
+header,
+footer,
+nav,
+form {
+  min-width: 0;
+}
+
+input,
+select,
+textarea,
+button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+[class~="max-w-7xl"],
+[class~="max-w-6xl"],
+[class~="max-w-5xl"] {
+  width: 100%;
+  max-width: var(--responsive-content-width);
+  margin-inline: auto;
+  padding-inline: var(--responsive-gutter) !important;
+}
+
+[class~="py-section"] {
+  padding-block: var(--responsive-section-space) !important;
+}
+
+[class~="p-gutter-xl"] {
+  padding: var(--responsive-card-space) !important;
+}
+
+[class~="gap-gutter-xl"] {
+  gap: var(--responsive-card-space) !important;
+}
+
+[class~="grid"] > * {
+  min-width: 0;
+}
+
+[class~="overflow-x-auto"] {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+
+[class~="min-h-[1024px]"] {
+  min-height: 100vh !important;
+}
+
+.customer-footer-more > summary {
+  list-style: none;
+}
+
+.customer-footer-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.customer-footer-desktop-links {
+  display: flex;
+}
+
+.customer-footer-more {
+  display: none;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 800px) {
+  .customer-footer-desktop-links {
+    display: none !important;
+  }
+
+  .customer-footer-more {
+    display: block !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .customer-footer-layout {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 1rem !important;
+  }
+
+  .customer-footer-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .customer-footer-brand {
+    font-size: clamp(0.875rem, 3vw, 1rem) !important;
+    line-height: 1.3 !important;
+  }
+
+  .customer-footer-copyright {
+    font-size: clamp(0.625rem, 2.3vw, 0.6875rem) !important;
+    line-height: 1.4 !important;
+  }
+}
+
+@media (min-width: 480px) {
+  :root {
+    --responsive-gutter: 1.25rem;
+    --responsive-section-space: 3.5rem;
+    --responsive-card-space: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --responsive-gutter: 1.5rem;
+    --responsive-section-space: 4rem;
+    --responsive-card-space: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --responsive-gutter: 2rem;
+    --responsive-section-space: 5rem;
+    --responsive-card-space: 2rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --responsive-gutter: 2.5rem;
+    --responsive-section-space: 6rem;
+    --responsive-card-space: 2rem;
+    --responsive-content-width: 88rem;
+  }
+}
+
+@media (max-width: 479px) {
+  [class~="grid-cols-7"] > * {
+    overflow-wrap: anywhere;
+  }
+}

@@ -148,6 +148,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="../src/responsive.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -352,17 +353,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Footer (Exact Parity) -->
     <footer class="bg-matte-black text-dark-on-surface-variant border-t border-dark-outline-variant">
-      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
-        <div class="flex flex-col gap-gutter-xs">
-          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-white">Wiz the Barber</span>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">© 2026 Wiz the Barber · 6370 W Sunset Blvd #711, Los Angeles, CA.</span>
+      <div class="customer-footer-layout max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+        <div class="customer-footer-copy flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-md" class="customer-footer-brand font-headline text-headline-md text-warm-white">Wiz the Barber</span>
+          <span data-design-text-token="label-sm" class="customer-footer-copyright font-body text-label-sm text-dark-on-surface-variant">© 2026 Wiz the Barber · 6370 W Sunset Blvd #711, Los Angeles, CA.</span>
         </div>
-        <div class="flex flex-wrap items-center gap-gutter-lg">
+        <div class="customer-footer-desktop-links flex-wrap items-center gap-gutter-lg">
           <a href="#instagram" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Instagram</a>
           <a href="#tiktok" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">TikTok</a>
           <a href="#google-maps" class="font-body text-label-lg text-dark-on-surface hover:text-gold-soft transition-colors">Directions</a>
           <a href="../barber/login.html" class="font-body text-label-sm text-dark-on-surface-variant hover:text-gold-soft transition-colors">Barber Login</a>
         </div>
+        <details class="customer-footer-more relative">
+          <summary aria-label="More customer links" class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-dark-outline-variant text-dark-on-surface hover:border-gold-soft hover:text-gold-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft">
+            <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+          </summary>
+          <div class="absolute bottom-full right-0 z-50 mb-2 flex min-w-40 flex-col gap-1 rounded-md border border-dark-outline-variant bg-matte-black p-2 shadow-lg">
+            <a href="#instagram" class="rounded px-3 py-2 font-body text-label-lg text-dark-on-surface hover:bg-charcoal hover:text-gold-soft">Instagram</a>
+            <a href="#tiktok" class="rounded px-3 py-2 font-body text-label-lg text-dark-on-surface hover:bg-charcoal hover:text-gold-soft">TikTok</a>
+            <a href="#google-maps" class="rounded px-3 py-2 font-body text-label-lg text-dark-on-surface hover:bg-charcoal hover:text-gold-soft">Directions</a>
+            <a href="../barber/login.html" class="rounded px-3 py-2 font-body text-label-sm text-dark-on-surface-variant hover:bg-charcoal hover:text-gold-soft">Barber Login</a>
+          </div>
+        </details>
       </div>
     </footer>
 
