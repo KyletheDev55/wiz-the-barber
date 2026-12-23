@@ -14,6 +14,22 @@ const passwordIcon = document.getElementById('toggle-password-icon');
 const loginHeading = document.getElementById('login-heading');
 const loginDescription = document.getElementById('login-description');
 const logoutControls = document.querySelectorAll('[data-auth-logout]');
+const sidebarToggle = document.getElementById('sidebar-toggle');
+const dashboardSidebar = document.getElementById('dashboard-sidebar');
+
+if (sidebarToggle && dashboardSidebar) {
+  const mobileViewport = window.matchMedia('(max-width: 1023px)');
+  const syncSidebarScrollLock = () => {
+    const shouldLockScroll =
+      mobileViewport.matches && !dashboardSidebar.classList.contains('hidden');
+    document.documentElement.classList.toggle('barber-sidebar-open', shouldLockScroll);
+    document.body.classList.toggle('barber-sidebar-open', shouldLockScroll);
+  };
+
+  sidebarToggle.addEventListener('click', () => window.requestAnimationFrame(syncSidebarScrollLock));
+  window.addEventListener('resize', syncSidebarScrollLock);
+  syncSidebarScrollLock();
+}
 
 let supabase;
 let signUpMode = false;

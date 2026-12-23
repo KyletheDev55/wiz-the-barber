@@ -107,6 +107,20 @@ button {
   flex: 0 0 auto;
 }
 
+@media (max-width: 1023px) {
+  html.barber-sidebar-open,
+  body.barber-sidebar-open {
+    overflow: hidden !important;
+  }
+
+  body.barber-sidebar-open #dashboard-sidebar {
+    min-height: 0 !important;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (max-width: 800px) {
   .customer-footer-desktop-links {
     display: none !important;
