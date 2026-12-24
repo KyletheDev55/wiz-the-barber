@@ -221,13 +221,22 @@ function renderCalendar() {
       <section class="grid grid-cols-7 gap-1">${monthDates.map((date) => {
         const inMonth = date.getMonth() === calendarDate.getMonth();
         const appointments = appointmentsOn(date);
-        return `<article aria-label="${escapeHtml(dateLabel(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}" class="min-h-24 overflow-hidden rounded border ${inMonth ? 'border-dark-outline-variant bg-dark-surface-container' : 'border-dark-outline-variant/50 bg-dark-surface-container-low opacity-60'} p-1.5 sm:min-h-28 sm:p-2">
+        const day = dateKey(date);
+        const isDayOff = data.dayOffDates.includes(day);
+        const dayLabel = dateLabel(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        const appearance = isDayOff
+          ? 'border-red-500 bg-red-950/50 shadow-[0_0_16px_rgba(239,68,68,0.55)] ring-1 ring-red-500'
+          : inMonth
+            ? 'border-dark-outline-variant bg-dark-surface-container'
+            : 'border-dark-outline-variant/50 bg-dark-surface-container-low opacity-60';
+        return `<button type="button" data-day-off-toggle="${day}" aria-label="${escapeHtml(`${dayLabel}${isDayOff ? ', day off. Double-click or press Enter to reopen.' : '. Double-click or press Enter to mark as a day off.'}`)}" aria-pressed="${isDayOff}" class="min-h-24 w-full overflow-hidden rounded border ${appearance} p-1.5 text-left transition-shadow sm:min-h-28 sm:p-2">
           <p class="mb-1 font-mono text-xs ${inMonth ? 'text-warm-white' : 'text-dark-on-surface-variant'}">${date.getDate()}</p>
+          ${isDayOff ? '<p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-red-200">Day off</p>' : ''}
           <div class="grid gap-1">${appointments.map((appointment) => `
             <p title="${escapeHtml(appointment.Name)} · ${escapeHtml(appointment.Service)}" class="truncate rounded bg-dark-secondary-container px-1 py-0.5 text-[10px] text-dark-on-secondary-container sm:text-xs">
               ${escapeHtml(formatTime(appointment.Time))} ${escapeHtml(appointment.Name)}
             </p>`).join('')}</div>
-        </article>`;
+        </button>`;
       }).join('')}</section>`;
   }
   const rangeLabel = calendarView === 'daily'
@@ -251,11 +260,39 @@ function renderCalendar() {
       </div>
       <h2 class="w-full text-center font-headline text-xl text-warm-white sm:w-auto">${escapeHtml(rangeLabel)}</h2>
     </div>
+    ${calendarView === 'monthly' ? '<p class="text-sm text-dark-on-surface-variant">Double-click a date square (or focus it and press Enter) to toggle a day off. Red dates cannot be booked by customers.</p>' : ''}
     ${viewMarkup}`;
   main.querySelectorAll('[data-calendar-view]').forEach((button) => button.addEventListener('click', () => {
     calendarView = button.dataset.calendarView;
     renderCalendar();
   }));
+  main.querySelectorAll('[data-day-off-toggle]').forEach((button) => {
+    const toggleDayOff = async () => {
+      const date = button.dataset.dayOffToggle;
+      if (!date || button.disabled) return;
+      button.disabled = true;
+      try {
+        await runAction('setDayOff', {
+          date,
+          unavailable: !data.dayOffDates.includes(date),
+        });
+        await loadPage();
+      } catch (error) {
+        reportError(error);
+        button.disabled = false;
+      }
+    };
+    button.addEventListener('dblclick', (event) => {
+      event.preventDefault();
+      toggleDayOff();
+    });
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleDayOff();
+      }
+    });
+  });
   document.getElementById('calendar-prev').addEventListener('click', () => {
     if (calendarView === 'monthly') {
       calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
@@ -697,6 +734,7 @@ async function loadPage() {
     ),
     services: result.services || [],
     promos: result.promos || [],
+    dayOffDates: (result.dayOffDates || []).map((dayOff) => dayOff.day),
     test55Enabled: result.test55Enabled === true,
     pendingPayments: (result.appointments || []).filter((appointment) =>
       appointment.PaymentStatus === 'pending'

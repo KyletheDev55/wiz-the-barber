@@ -90,6 +90,7 @@ Deno.serve(async (request) => {
   const sessionId = typeof session.id === "string" ? session.id : "";
   const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : null;
   let update: Record<string, unknown> | null = null;
+  let removePendingBooking = false;
   if ((eventType === "checkout.session.completed" ||
       eventType === "checkout.session.async_payment_succeeded") &&
       session.payment_status === "paid") {
@@ -101,22 +102,22 @@ Deno.serve(async (request) => {
     };
   } else if (eventType === "checkout.session.expired" ||
       eventType === "checkout.session.async_payment_failed") {
-    update = { BookingStatus: "failed", PaymentStatus: "failed" };
+    removePendingBooking = true;
   }
 
-  if (!update) return response("Event received.");
+  if (!update && !removePendingBooking) return response("Event received.");
   const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/Appointments`;
   const result = await fetch(
     `${baseUrl}?BookingId=eq.${encodeURIComponent(bookingId)}&BookingStatus=eq.checkout_pending`,
     {
-      method: "PATCH",
+      method: removePendingBooking ? "DELETE" : "PATCH",
       headers: {
         apikey: serviceRoleKey,
         Authorization: `Bearer ${serviceRoleKey}`,
         "Content-Type": "application/json",
         Prefer: "return=representation",
       },
-      body: JSON.stringify(update),
+      body: removePendingBooking ? undefined : JSON.stringify(update),
     },
   );
   if (!result.ok) {

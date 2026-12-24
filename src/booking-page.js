@@ -95,26 +95,23 @@ function renderDates() {
       monthDay: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
     };
   });
+  const firstAvailableDate = dates.find((date) => !daysOff.has(date.value));
+  selectedDate = firstAvailableDate ? { value: firstAvailableDate.value, label: firstAvailableDate.label } : null;
   dateList.innerHTML = dates.map((date, index) => `
-    <button type="button" data-date-value="${date.value}" data-date-label="${date.label}"
-      class="date-option ${index === 0 ? 'selected border-2 border-light-secondary bg-light-secondary-container' : 'border border-light-outline-variant bg-light-surface-container-lowest'} rounded-md py-3 px-2 flex flex-col items-center gap-1">
+    <button type="button" data-date-value="${date.value}" data-date-label="${date.label}" ${daysOff.has(date.value) ? 'disabled aria-disabled="true"' : ''}
+      class="date-option ${daysOff.has(date.value) ? 'border border-light-outline-variant bg-red-50 text-red-800 opacity-60 cursor-not-allowed' : selectedDate?.value === date.value ? 'selected border-2 border-light-secondary bg-light-secondary-container' : 'border border-light-outline-variant bg-light-surface-container-lowest'} rounded-md py-3 px-2 flex flex-col items-center gap-1">
       <span class="font-body text-label-sm">${date.weekday}</span>
       <span class="font-mono text-mono-md tabular-nums">${date.monthDay}</span>
+      ${daysOff.has(date.value) ? '<span class="font-body text-[10px]">Unavailable</span>' : ''}
     </button>`).join('');
-  selectedDate = { value: dates[0].value, label: dates[0].label };
-  dateList.addEventListener('click', (event) => {
-    const button = event.target.closest('.date-option');
-    if (!button) return;
-    setSelected(dateList, '.date-option', button,
-      ['selected', 'border-2', 'border-light-secondary', 'bg-light-secondary-container'],
-      ['border', 'border-light-outline-variant', 'bg-light-surface-container-lowest']);
-    selectedDate = { value: button.dataset.dateValue, label: button.dataset.dateLabel };
-    renderTimeOptions();
-    updateSummary();
-  });
 }
 
 function renderTimeOptions() {
+  if (!selectedDate) {
+    timeList.innerHTML = '<p class="col-span-full text-sm text-light-on-surface-variant">No available dates in the booking window. Please contact the studio.</p>';
+    selectedTime = null;
+    return;
+  }
   const now = losAngelesNow();
   const times = selectedDate?.value === now.date
     ? availableTimes.filter((time) => timeAsMinutes(time) > now.minutes)
@@ -177,18 +174,37 @@ function renderServices(services) {
   });
 }
 
+dateList.addEventListener('click', (event) => {
+  const button = event.target.closest('.date-option');
+  if (!button || button.disabled) return;
+  setSelected(dateList, '.date-option', button,
+    ['selected', 'border-2', 'border-light-secondary', 'bg-light-secondary-container'],
+    ['border', 'border-light-outline-variant', 'bg-light-surface-container-lowest']);
+  selectedDate = { value: button.dataset.dateValue, label: button.dataset.dateLabel };
+  renderTimeOptions();
+  updateSummary();
+});
+
 async function loadServices() {
   const client = getSupabaseClient();
-  const { data, error } = await client
-    .from('services')
-    .select('id,title,description,duration_minutes,price_cents')
-    .eq('is_visible', true)
-    .eq('is_published', true)
-    .order('title');
-  if (error) throw error;
-  renderServices(data || []);
+  const [servicesResult, daysOffResult] = await Promise.all([
+    client
+      .from('services')
+      .select('id,title,description,duration_minutes,price_cents')
+      .eq('is_visible', true)
+      .eq('is_published', true)
+      .order('title'),
+    client.from('barber_days_off').select('day'),
+  ]);
+  if (servicesResult.error) throw servicesResult.error;
+  if (daysOffResult.error) throw daysOffResult.error;
+  daysOff = new Set((daysOffResult.data || []).map((dayOff) => dayOff.day));
+  renderDates();
+  renderTimeOptions();
+  renderServices(servicesResult.data || []);
 }
 
+let daysOff = new Set();
 renderDates();
 renderTimeOptions();
 
@@ -198,6 +214,8 @@ try {
   document.getElementById('book-form').style.visibility = 'visible';
 } catch (error) {
   console.error('Could not load bookable services.', error);
+  renderDates();
+  renderTimeOptions();
   summary.service.textContent = 'Services unavailable';
   summary.duration.textContent = '—';
   summary.price.textContent = '—';

@@ -193,10 +193,7 @@ Deno.serve(async (request) => {
       } else if (session.status !== "expired") {
         return respond({ error: "This checkout session cannot be canceled." }, 409);
       }
-      await rest(appointmentPath, "PATCH", {
-        BookingStatus: "failed",
-        PaymentStatus: "failed",
-      });
+      await rest(appointmentPath, "DELETE");
       return respond({ expired: true });
     }
 
@@ -288,6 +285,13 @@ Deno.serve(async (request) => {
       return respond({ error: "Choose an appointment time in the future." }, 400);
     }
 
+    const dayOffRows = await rest(
+      `barber_days_off?select=day&day=eq.${encodeURIComponent(date)}`,
+    );
+    if (Array.isArray(dayOffRows) && dayOffRows.length > 0) {
+      return respond({ error: "The barber is unavailable on that date. Choose another day." }, 409);
+    }
+
     const appointmentRecord: JsonRecord = {
       Name: name,
       Phone: phone,
@@ -333,8 +337,12 @@ Deno.serve(async (request) => {
     const baseUrl = appBaseUrl.replace(/\/+$/, "");
     const params = new URLSearchParams({
       mode: "payment",
-      success_url: `${baseUrl}/customer/checkout.html?payment=success`,
-      cancel_url: `${baseUrl}/customer/checkout.html?payment=cancelled`,
+      ui_mode: "form",
+      "allowed_payment_method_types[0]": "card",
+      billing_address_collection: "auto",
+      "phone_number_collection[enabled]": "false",
+      "automatic_tax[enabled]": "false",
+      return_url: `${baseUrl}/customer/checkout.html?payment=success&session_id={CHECKOUT_SESSION_ID}`,
       client_reference_id: bookingId,
       expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
       "metadata[booking_id]": bookingId,
@@ -343,6 +351,10 @@ Deno.serve(async (request) => {
       "metadata[processing_fee_cents]": String(processingFeeCents),
       "metadata[checkout_total_cents]": String(totalCents),
     });
+    const integrationIdentifier = Deno.env.get("STRIPE_CHECKOUT_INTEGRATION_IDENTIFIER");
+    if (integrationIdentifier) {
+      params.set("integration_identifier", integrationIdentifier);
+    }
     const lineItems = [
       { name: String(service.title), amountCents: finalPrice },
       { name: "Tip", amountCents: tipCents },
@@ -363,6 +375,7 @@ Deno.serve(async (request) => {
         headers: {
           Authorization: `Bearer ${stripeSecret}`,
           "Content-Type": "application/x-www-form-urlencoded",
+          "Stripe-Version": "2026-12-16.endive",
         },
         body: params,
       });
@@ -377,7 +390,7 @@ Deno.serve(async (request) => {
       return null;
     });
     if (!stripeResponse.ok || !stripeSession || typeof stripeSession.id !== "string" ||
-        typeof stripeSession.url !== "string") {
+        typeof stripeSession.client_secret !== "string") {
       console.error("Stripe Checkout session creation failed.", stripeResponse.status, stripeSession);
       await rest(`Appointments?BookingId=eq.${encodeURIComponent(bookingId)}`, "DELETE");
       return respond({ error: "Could not start secure payment. Please try again." }, 502);
@@ -410,7 +423,11 @@ Deno.serve(async (request) => {
       }
       return respond({ error: "Could not finish secure checkout setup. Please try again." }, 502);
     }
-    return respond({ success: true, checkoutUrl: stripeSession.url, sessionId: stripeSession.id }, 201);
+    return respond({
+      success: true,
+      client_secret: stripeSession.client_secret,
+      session_id: stripeSession.id,
+    }, 201);
   } catch (error) {
     if (error instanceof BookingConflictError) {
       return respond({ error: error.message }, 409);

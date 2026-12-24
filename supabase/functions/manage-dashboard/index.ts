@@ -118,14 +118,14 @@ Deno.serve(async (request) => {
   }
 
   const restBase = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1`;
-  async function rest(path: string, method = "GET", data?: unknown) {
+  async function rest(path: string, method = "GET", data?: unknown, prefer = "return=representation") {
     const response = await fetch(`${restBase}/${path}`, {
       method,
       headers: {
         apikey: serverKey,
         Authorization: `Bearer ${serverKey}`,
         "Content-Type": "application/json",
-        Prefer: "return=representation",
+        Prefer: prefer,
       },
       body: data === undefined ? undefined : JSON.stringify(data),
     });
@@ -134,19 +134,43 @@ Deno.serve(async (request) => {
 
   try {
     if (action === "dashboardData") {
-      const [appointments, services, promos, settings] = await Promise.all([
+      const [appointments, services, promos, settings, dayOffDates] = await Promise.all([
         rest('Appointments?select=BookingId,Name,Phone,Email,Service,Date,Time,ServiceId,ServiceDurationMinutes,PriceCents,OriginalPriceCents,DiscountCode,DiscountPercent,PaymentStatus,BookingStatus,BookingCreatedAt&BookingStatus=in.(confirmed,completed,canceled,checkout_pending,failed)&order=Date.asc,Time.asc'),
         rest("services?select=*&order=title.asc"),
         rest("promo_codes?select=*&order=code.asc"),
         rest("booking_settings?select=test55_enabled&id=eq.true"),
+        rest("barber_days_off?select=day&order=day.asc"),
       ]);
       const test55Enabled = Array.isArray(settings) && settings[0]?.test55_enabled === true;
       return respond({
         appointments: Array.isArray(appointments) ? appointments : [],
         services: Array.isArray(services) ? services : [],
         promos: Array.isArray(promos) ? promos : [],
+        dayOffDates: Array.isArray(dayOffDates) ? dayOffDates : [],
         test55Enabled,
       });
+    }
+
+    if (action === "setDayOff") {
+      const date = stringValue(payload.date, 10);
+      const unavailable = payload.unavailable;
+      const parsedDate = new Date(`${date}T00:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+          Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date ||
+          typeof unavailable !== "boolean") {
+        return respond({ error: "Choose a valid date and day-off status." }, 400);
+      }
+      if (unavailable) {
+        await rest(
+          "barber_days_off?on_conflict=day",
+          "POST",
+          { day: date },
+          "resolution=merge-duplicates,return=representation",
+        );
+      } else {
+        await rest(`barber_days_off?day=eq.${encodeURIComponent(date)}`, "DELETE");
+      }
+      return respond({ success: true, date, unavailable });
     }
 
     if (action === "createService" || action === "updateService") {
