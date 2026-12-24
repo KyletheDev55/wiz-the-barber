@@ -14,7 +14,7 @@ supabase link --project-ref hwgibdllpiqofgsuzldc
 supabase db push
 ```
 
-The migration adds the published services catalog, promo codes, test-code setting, and payment/booking fields to the existing `Appointments` table. It seeds the current service menu if those service titles do not already exist.
+The migrations add the published services catalog, promo codes, test-code setting, and payment/booking fields (including tip, processing fee, and checkout total) to the existing `Appointments` table. They seed the current service menu if those service titles do not already exist.
 
 ## 3. Configure server-only secrets
 
@@ -36,6 +36,8 @@ supabase functions deploy create-appointment
 ```
 
 The old `create-appointment` endpoint is retained only to return a retired-endpoint response; new bookings go through `create-checkout`.
+
+The checkout processing fee grosses up the discounted service price plus the customer's tip using `(amount + $0.30) / 0.971`; the displayed fee is the grossed-up amount less the service amount and tip. Confirm card-surcharge rules for the business location, Stripe account, and card networks before enabling this in live mode.
 
 ## 5. Configure Stripe webhooks
 

@@ -20,6 +20,7 @@ const allowedTimes = new Set([
   "7:30 PM",
   "9:00 PM",
 ]);
+const stripeMaximumCents = 99_999_999;
 
 function respond(body: JsonRecord, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -66,6 +67,12 @@ function losAngelesNow() {
 
 function validEmail(value: string) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function calculateProcessingFeeCents(amountCents: number) {
+  if (amountCents === 0) return 0;
+  const grossedUpAmountCents = Math.round((amountCents + 30) / 0.971);
+  return grossedUpAmountCents - amountCents;
 }
 
 async function jsonOrError(response: Response, description: string) {
@@ -228,9 +235,20 @@ Deno.serve(async (request) => {
       console.error("The selected service has invalid price or duration data.", service.id);
       return respond({ error: "This service cannot be booked right now." }, 503);
     }
+    const tipCents = input.tipCents === undefined ? 0 : input.tipCents;
+    if (typeof tipCents !== "number" || !Number.isSafeInteger(tipCents) ||
+        tipCents < 0 || tipCents > stripeMaximumCents) {
+      return respond({ error: "Enter a valid tip amount." }, 400);
+    }
     const finalPrice = Math.round(basePrice * (100 - percentOff) / 100);
-    if (finalPrice > 0 && finalPrice < 50) {
-      return respond({ error: "The discounted total is below Stripe's minimum charge of $0.50." }, 400);
+    const amountBeforeProcessingFeeCents = finalPrice + tipCents;
+    const processingFeeCents = calculateProcessingFeeCents(amountBeforeProcessingFeeCents);
+    const totalCents = amountBeforeProcessingFeeCents + processingFeeCents;
+    if (!Number.isSafeInteger(totalCents) || totalCents > stripeMaximumCents) {
+      return respond({ error: "The checkout total exceeds Stripe's maximum amount." }, 400);
+    }
+    if (totalCents > 0 && totalCents < 50) {
+      return respond({ error: "The total is below Stripe's minimum charge of $0.50." }, 400);
     }
 
     if (action === "quote") {
@@ -239,7 +257,9 @@ Deno.serve(async (request) => {
         priceCents: basePrice,
         discountPercent: percentOff,
         discountCents: basePrice - finalPrice,
-        totalCents: finalPrice,
+        tipCents,
+        processingFeeCents,
+        totalCents,
         promoCode: normalizedCode,
       });
     }
@@ -279,10 +299,13 @@ Deno.serve(async (request) => {
       ServiceDurationMinutes: durationMinutes,
       PriceCents: finalPrice,
       OriginalPriceCents: basePrice,
+      TipCents: tipCents,
+      ProcessingFeeCents: processingFeeCents,
+      CheckoutTotalCents: totalCents,
       DiscountCode: normalizedCode || null,
       DiscountPercent: percentOff || null,
-      PaymentStatus: finalPrice === 0 ? "free" : "pending",
-      BookingStatus: finalPrice === 0 ? "confirmed" : "checkout_pending",
+      PaymentStatus: totalCents === 0 ? "free" : "pending",
+      BookingStatus: totalCents === 0 ? "confirmed" : "checkout_pending",
       BookingCreatedAt: new Date().toISOString(),
     };
 
@@ -295,7 +318,7 @@ Deno.serve(async (request) => {
       return respond({ error: "Unable to save this appointment." }, 502);
     }
 
-    if (finalPrice === 0) {
+    if (totalCents === 0) {
       return respond({ success: true, freeBooking: true, bookingId }, 201);
     }
 
@@ -314,12 +337,22 @@ Deno.serve(async (request) => {
       cancel_url: `${baseUrl}/customer/checkout.html?payment=cancelled`,
       client_reference_id: bookingId,
       expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
-      "line_items[0][quantity]": "1",
-      "line_items[0][price_data][currency]": "usd",
-      "line_items[0][price_data][unit_amount]": String(finalPrice),
-      "line_items[0][price_data][product_data][name]": String(service.title),
       "metadata[booking_id]": bookingId,
       "metadata[promo_code]": normalizedCode,
+      "metadata[tip_cents]": String(tipCents),
+      "metadata[processing_fee_cents]": String(processingFeeCents),
+      "metadata[checkout_total_cents]": String(totalCents),
+    });
+    const lineItems = [
+      { name: String(service.title), amountCents: finalPrice },
+      { name: "Tip", amountCents: tipCents },
+      { name: "Card processing fee", amountCents: processingFeeCents },
+    ].filter((lineItem) => lineItem.amountCents > 0);
+    lineItems.forEach((lineItem, index) => {
+      params.set(`line_items[${index}][quantity]`, "1");
+      params.set(`line_items[${index}][price_data][currency]`, "usd");
+      params.set(`line_items[${index}][price_data][unit_amount]`, String(lineItem.amountCents));
+      params.set(`line_items[${index}][price_data][product_data][name]`, lineItem.name);
     });
     if (email) params.set("customer_email", email);
 
