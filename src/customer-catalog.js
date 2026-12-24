@@ -1,4 +1,6 @@
 import { getSupabaseClient, escapeHtml, formatMoney } from './supabase-client.js';
+import { customerServicePriceCents } from '../supabase/functions/_shared/pricing.mjs';
+import { resolveBarber } from './barber-context.js';
 
 const featuredTitles = ['line up', "men's cut", "men's cut and beard trim"];
 const haircutTitles = [
@@ -34,7 +36,7 @@ function orderedServices(services, titles) {
   });
 }
 
-function serviceCard(service) {
+function serviceCard(service, barber) {
   return `
     <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-gold">
       <header class="flex items-start justify-between gap-gutter-md">
@@ -42,33 +44,36 @@ function serviceCard(service) {
           <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">${escapeHtml(service.title)}</h3>
           <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">${durationLabel(service.duration_minutes)}</p>
         </div>
-        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">${escapeHtml(formatMoney(service.price_cents).replace(/\.00$/, ''))}</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">${escapeHtml(formatMoney(customerServicePriceCents(service.price_cents)).replace(/\.00$/, ''))}</span>
       </header>
       <div>
         <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">${escapeHtml(service.description)}</p>
       </div>
       <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
-        <a href="booking.html?service=${encodeURIComponent(service.id)}" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
-          <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with Wiz</span>
+        <a href="booking.html?service=${encodeURIComponent(service.id)}&amp;barber=${encodeURIComponent(barber.slug)}" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Book with ${escapeHtml(barber.display_name)}</span>
         </a>
       </footer>
     </article>`;
 }
 
-function renderGroup(grid, services, emptyMessage) {
+function renderGroup(grid, services, emptyMessage, barber) {
   grid.innerHTML = services.length
-    ? services.map(serviceCard).join('')
+    ? services.map((service) => serviceCard(service, barber)).join('')
     : `<p class="rounded border border-light-outline-variant p-5 text-light-on-surface-variant">${emptyMessage}</p>`;
 }
 
 async function loadCatalog() {
   const client = getSupabaseClient();
-  const { data: services, error } = await client
+  const barber = await resolveBarber();
+  let query = client
     .from('services')
     .select('id,title,description,duration_minutes,price_cents')
     .eq('is_visible', true)
     .eq('is_published', true)
     .order('title');
+  if (barber.id) query = query.eq('barber_id', barber.id);
+  const { data: services, error } = await query;
   if (error) throw error;
 
   const publicMain = document.querySelector('main');
@@ -82,7 +87,7 @@ async function loadCatalog() {
     const featured = featuredTitles
       .map((title) => catalog.find((service) => normalizedTitle(service.title) === normalizedTitle(title)))
       .filter(Boolean);
-    if (featuredGrid) renderGroup(featuredGrid, featured, 'No featured services are currently available.');
+    if (featuredGrid) renderGroup(featuredGrid, featured, 'No featured services are currently available.', barber);
     homeSection.style.visibility = 'visible';
   }
 
@@ -95,8 +100,8 @@ async function loadCatalog() {
     });
     const specialtyIds = new Set(specialtyServices.map((service) => service.id));
     const haircutServices = catalog.filter((service) => !specialtyIds.has(service.id));
-    renderGroup(haircutGrid, orderedServices(haircutServices, haircutTitles), 'No haircut services are currently available.');
-    renderGroup(specialtyGrid, orderedServices(specialtyServices, specialtyTitles), 'No specialty services are currently available.');
+    renderGroup(haircutGrid, orderedServices(haircutServices, haircutTitles), 'No haircut services are currently available.', barber);
+    renderGroup(specialtyGrid, orderedServices(specialtyServices, specialtyTitles), 'No specialty services are currently available.', barber);
   }
   if (publicMain) publicMain.style.visibility = 'visible';
 }

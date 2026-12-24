@@ -166,6 +166,7 @@ if (loginForm) {
         if (error) throw error;
         if (data.session) {
           setSignedInUser(data.session.user);
+          window.location.assign('/barber/settings.html?connect=start');
         } else {
           setSignedInUser(null);
           showFeedback('Check your email to confirm your account, then sign in.');
@@ -177,7 +178,9 @@ if (loginForm) {
           throw new Error('Sign-in completed without an active session. Please try again.');
         }
         setSignedInUser(data.session.user);
-        window.location.assign('/barber/dashboard.html');
+        window.location.assign(sessionStorage.getItem('wiz-connect-callback')
+          ? '/barber/settings.html'
+          : '/barber/dashboard.html');
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown Supabase error.';

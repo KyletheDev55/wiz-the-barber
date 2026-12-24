@@ -216,11 +216,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
           <div class="flex flex-col gap-gutter-xs">
             <span data-design-text-token="label-sm" class="font-mono text-mono-sm text-light-secondary uppercase tracking-widest">No Account Required</span>
-            <h1 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
+            <h1 id="booking-heading" data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
               Book with Wiz
             </h1>
           </div>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md">
+          <p id="booking-introduction" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md">
             Reserve directly with Wiz the Barber at 6370 W Sunset Blvd #711. Need a late slot? Text (713) 566-1503.
           </p>
         </div>
@@ -388,7 +388,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   4. Your Information
                 </h2>
                 <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
-                  No account or password needed. We only use this to confirm your appointment with Wiz.
+                  No account or password needed. We only use this to confirm your appointment.
                 </p>
               </div>
 
@@ -435,7 +435,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
                 <div class="flex items-baseline justify-between gap-gutter-md">
                   <dt class="font-body text-body-md text-dark-on-surface-variant">Barber</dt>
-                  <dd class="font-body text-body-md text-warm-white text-right">Wiz the Barber</dd>
+                  <dd id="summary-barber" class="font-body text-body-md text-warm-white text-right">Wiz the Barber</dd>
                 </div>
                 <div class="flex items-baseline justify-between gap-gutter-md">
                   <dt class="font-body text-body-md text-dark-on-surface-variant">Date</dt>
@@ -452,7 +452,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </dl>
 
               <div class="border-t border-dark-outline-variant pt-gutter-md flex items-baseline justify-between">
-                <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Service Price</span>
+                <div>
+                  <span data-design-text-token="title-md" class="font-body text-title-md text-warm-white">Service Price</span>
+                  <p class="font-body text-label-sm text-dark-on-surface-variant">Fees already included.</p>
+                </div>
                 <span id="summary-price" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-gold-soft tabular-nums">$60</span>
               </div>
 

@@ -5,6 +5,7 @@ import {
   formatMoney,
   formatTime,
 } from './supabase-client.js';
+import { customerServicePriceCents } from '../supabase/functions/_shared/pricing.mjs';
 
 const main = document.querySelector('main');
 let client;
@@ -13,6 +14,22 @@ let data;
 let calendarDate = new Date();
 calendarDate.setHours(0, 0, 0, 0);
 let calendarView = 'daily';
+let stripeStatusMessage = 'Connect Stripe to accept paid bookings.';
+let connectReturn = '';
+if (page === 'settings.html') {
+  const query = new URLSearchParams(window.location.search);
+  const code = query.get('code');
+  const state = query.get('state');
+  connectReturn = query.get('connect') || '';
+  if (code && state) {
+    sessionStorage.setItem('wiz-connect-callback', JSON.stringify({ code, state }));
+  } else if (query.has('error')) {
+    stripeStatusMessage = 'Stripe authorization was not completed. Try connecting again.';
+  }
+  if (code || state || connectReturn || query.has('error')) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+}
 
 function messageBox(message, error = false) {
   return `<p class="rounded border ${error ? 'border-red-500 text-red-200' : 'border-dark-outline-variant text-dark-on-surface-variant'} p-3" role="${error ? 'alert' : 'status'}">${escapeHtml(message)}</p>`;
@@ -35,7 +52,10 @@ function serviceTitle(service) {
 }
 
 function bookingPrice(appointment) {
-  return Number.isInteger(Number(appointment.PriceCents)) ? Number(appointment.PriceCents) : 0;
+  const service = Number.isInteger(Number(appointment.PriceCents)) ? Number(appointment.PriceCents) : 0;
+  const tip = Number.isInteger(Number(appointment.TipCents)) ? Number(appointment.TipCents) : 0;
+  const refund = data?.refunds?.find((item) => item.booking_id === appointment.BookingId);
+  return Math.max(0, service + tip - (refund?.status === 'succeeded' ? Number(refund.amount_cents) : 0));
 }
 
 function bookingStatus(appointment) {
@@ -137,18 +157,24 @@ function renderOverview() {
 }
 
 function renderAppointments() {
-  const rows = [...data.appointments].sort(byDateAndTime).map((appointment) => `
+  const rows = [...data.appointments].sort(byDateAndTime).map((appointment) => {
+    const refund = data.refunds.find((item) => item.booking_id === appointment.BookingId);
+    return `
     <tr class="border-t border-dark-outline-variant">
       <td class="p-4 font-medium text-warm-white">${escapeHtml(appointment.Name)}</td>
       <td class="p-4 text-dark-on-surface-variant">${escapeHtml(appointment.Phone)}${appointment.Email ? `<br>${escapeHtml(appointment.Email)}` : ''}</td>
       <td class="p-4 text-warm-white">${escapeHtml(appointment.Service)}</td>
       <td class="p-4 font-mono text-sm text-dark-on-surface-variant">${escapeHtml(formatDate(appointment.Date))}<br>${escapeHtml(formatTime(appointment.Time))}</td>
       <td class="p-4 font-mono text-warm-white">${formatMoney(bookingPrice(appointment))}</td>
-      <td class="p-4 text-sm capitalize text-dark-on-surface-variant">${escapeHtml(bookingStatus(appointment))} · ${escapeHtml(appointment.PaymentStatus || 'paid')}</td>
+      <td class="p-4 text-sm capitalize text-dark-on-surface-variant">${escapeHtml(bookingStatus(appointment).replaceAll('_', ' '))} · ${escapeHtml(appointment.PaymentStatus || 'paid')}${refund ? `<br>Refund: ${escapeHtml(refund.status.replaceAll('_', ' '))} (${formatMoney(refund.amount_cents)})` : ''}</td>
       <td class="p-4 text-right">${bookingStatus(appointment) === 'confirmed' ? `
         <button data-status="completed" data-id="${escapeHtml(appointment.BookingId)}" class="mr-2 rounded border border-dark-outline-variant px-3 py-1 text-sm text-warm-white hover:border-gold-soft">Complete</button>
-        <button data-status="canceled" data-id="${escapeHtml(appointment.BookingId)}" class="rounded border border-red-800 px-3 py-1 text-sm text-red-200 hover:border-red-400">Cancel</button>` : '—'}</td>
-    </tr>`).join('');
+        <button data-status="canceled" data-id="${escapeHtml(appointment.BookingId)}" class="rounded border border-red-800 px-3 py-1 text-sm text-red-200 hover:border-red-400">Cancel</button>`
+        : bookingStatus(appointment) === 'cancellation_pending' && !['failed', 'needs_review'].includes(refund?.status)
+          ? `<button data-status="canceled" data-id="${escapeHtml(appointment.BookingId)}" class="rounded border border-dark-outline-variant px-3 py-1 text-sm text-warm-white">Check refund</button>`
+          : refund?.last_error ? escapeHtml(refund.last_error) : '—'}</td>
+    </tr>`;
+  }).join('');
   main.innerHTML = `${renderHeader('Appointments', 'Confirmed customer bookings and their payment status.')}
     <section class="overflow-x-auto rounded-md border border-dark-outline-variant bg-dark-surface-container">
       <table class="w-full min-w-[850px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
@@ -158,6 +184,13 @@ function renderAppointments() {
     </section>`;
   main.querySelectorAll('[data-status]').forEach((button) => {
     button.addEventListener('click', async () => {
+      const appointment = data.appointments.find((item) => item.BookingId === button.dataset.id);
+      if (button.dataset.status === 'canceled' && bookingStatus(appointment) === 'confirmed') {
+        const notice = data.barber
+          ? `Cancel this appointment? The refund is ${data.barber.refundPercent}% of the discounted service and tip. Included fees are not refunded.`
+          : 'Cancel this appointment? The current checkout does not automatically issue a refund.';
+        if (!window.confirm(notice)) return;
+      }
       button.disabled = true;
       try {
         await runAction('updateAppointmentStatus', { id: button.dataset.id, status: button.dataset.status });
@@ -402,7 +435,23 @@ function renderPayments() {
       <div class="overflow-x-auto"><table class="w-full min-w-[700px] text-left text-sm"><thead><tr class="text-xs uppercase text-dark-on-surface-variant">
         <th class="p-4">Customer</th><th class="p-4">Service</th><th class="p-4">Date</th><th class="p-4 text-right">Amount</th><th class="p-4 text-right">Status</th>
       </tr></thead><tbody>${rows || `<tr><td colspan="5">${renderEmpty('No payments or bookings yet.')}</td></tr>`}</tbody></table></div>
-    </section>`;
+    </section>
+    ${data.barber?.isPlatformOwner ? `<section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
+      <h2 class="font-headline text-xl text-warm-white">Platform payment reconciliation</h2>
+      <p class="mt-2 text-sm text-dark-on-surface-variant">Net is calculated from recorded customer payments, barber transfers, and actual Stripe fees. Disputes and other Stripe balance adjustments are not included.</p>
+      <button id="platform-metrics" type="button" class="mt-3 rounded border border-dark-outline-variant px-4 py-2 text-warm-white">Load platform totals</button>
+      <p id="platform-metrics-feedback" class="mt-3 text-sm text-dark-on-surface-variant" role="status"></p>
+    </section>` : ''}`;
+  document.getElementById('platform-metrics')?.addEventListener('click', async () => {
+    const feedback = document.getElementById('platform-metrics-feedback');
+    try {
+      const result = await runAction('platformMetrics');
+      feedback.textContent = `${result.livemode ? 'Live' : 'Test'}: ${result.metrics.bookings} paid bookings; ${formatMoney(result.metrics.reconciledNetCents)} reconciled net; ${result.metrics.unreconciledCount} awaiting fee data; ${result.metrics.needsReviewCount} need review.`;
+    } catch (error) {
+      feedback.textContent = error instanceof Error ? error.message : 'Could not load platform totals.';
+      feedback.className = 'mt-3 text-sm text-red-300';
+    }
+  });
 }
 
 function renderServices() {
@@ -450,7 +499,8 @@ function renderServices() {
           <label class="text-sm text-dark-on-surface-variant">Title<input id="service-title" required maxlength="100" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
           <label class="text-sm text-dark-on-surface-variant">Duration (minutes)<input id="service-duration" type="number" min="5" max="720" step="5" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
           <label class="text-sm text-dark-on-surface-variant sm:col-span-2">Description<textarea id="service-description" maxlength="1000" rows="3" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></textarea></label>
-          <label class="text-sm text-dark-on-surface-variant">Price (USD)<input id="service-price" type="number" min="0" step="0.01" required class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+          <label class="text-sm text-dark-on-surface-variant">Price (USD)<input id="service-price" type="number" min="0" step="0.01" required aria-describedby="service-price-details" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+          <p id="service-price-details" class="self-end text-sm text-dark-on-surface-variant" aria-live="polite">Enter a price to see the processing fee and customer price.</p>
           <label class="flex items-center gap-2 self-end text-sm text-warm-white"><input id="service-visible" type="checkbox" checked class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-gold-soft">Visible to customers when published</label>
           <p id="service-feedback" class="text-sm sm:col-span-2" role="status"></p>
           <div class="flex justify-end gap-2 sm:col-span-2">
@@ -466,6 +516,19 @@ function renderServices() {
   const feedback = document.getElementById('service-feedback');
   const submitButton = document.getElementById('service-submit');
   const heading = document.getElementById('service-modal-heading');
+  const priceInput = document.getElementById('service-price');
+  const priceDetails = document.getElementById('service-price-details');
+  const updatePriceDetails = () => {
+    const price = Number(priceInput.value);
+    const cents = Math.round(price * 100);
+    if (!priceInput.value || !priceInput.validity.valid || !Number.isSafeInteger(cents)) {
+      priceDetails.textContent = 'Enter a valid price to see the processing fee and customer price.';
+      return;
+    }
+    const customerPrice = customerServicePriceCents(cents);
+    priceDetails.textContent = `Processing fee: ${formatMoney(customerPrice - cents)} · Customer price: ${formatMoney(customerPrice)}`;
+  };
+  priceInput.addEventListener('input', updatePriceDetails);
   let modalTrigger;
   const closeModal = () => {
     modal.hidden = true;
@@ -492,6 +555,7 @@ function renderServices() {
       document.getElementById('service-price').value = (servicePrice(service) / 100).toFixed(2);
       document.getElementById('service-visible').checked = service.is_visible;
     }
+    updatePriceDetails();
     modal.hidden = false;
     document.body.classList.add('overflow-hidden');
     document.getElementById('service-title').focus();
@@ -601,12 +665,42 @@ function renderServices() {
 }
 
 function renderSettings() {
+  const barber = data.barber;
+  const bookingLink = new URL('../customer/booking.html', window.location.href);
+  if (barber) bookingLink.searchParams.set('barber', barber.slug);
   const promos = data.promos.map((promo) => `<li class="flex flex-wrap items-center justify-between gap-3 border-t border-dark-outline-variant py-3">
     <div><p class="font-mono text-warm-white">${escapeHtml(promo.code)}</p><p class="text-xs text-dark-on-surface-variant">${Number(promo.percent_off)}% off · ${promo.is_active ? 'Active' : 'Inactive'}</p></div>
     <div class="flex gap-2"><button data-toggle-promo="${escapeHtml(promo.id)}" data-active="${String(promo.is_active)}" class="rounded border border-dark-outline-variant px-3 py-1 text-sm text-warm-white">${promo.is_active ? 'Deactivate' : 'Activate'}</button>
       <button data-delete-promo="${escapeHtml(promo.id)}" class="rounded border border-red-900 px-3 py-1 text-sm text-red-200">Delete</button></div>
   </li>`).join('');
-  main.innerHTML = `${renderHeader('Business Settings', 'Manage customer promo codes and the temporary demo booking bypass.')}
+  main.innerHTML = `${renderHeader('Business Settings', 'Manage your booking page, contact information, and promotions.')}
+    ${barber ? `<section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
+      <h2 class="font-headline text-xl text-warm-white">Stripe payments</h2>
+      <p class="mt-2 text-sm text-dark-on-surface-variant">Complete secure Stripe onboarding to receive your service price and tips. Test and live accounts are configured separately by the platform.</p>
+      <p id="connect-feedback" class="mt-3 text-sm text-dark-on-surface-variant" role="status">${escapeHtml(stripeStatusMessage)}</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button id="connect-new" type="button" class="rounded bg-dark-secondary px-4 py-2 font-medium text-dark-on-secondary hover:bg-gold">Set up Stripe</button>
+        <button id="connect-existing" type="button" class="rounded border border-dark-outline-variant px-4 py-2 text-warm-white">Connect existing Stripe account</button>
+        <button id="connect-refresh" type="button" class="rounded border border-dark-outline-variant px-4 py-2 text-warm-white">Check Stripe status</button>
+      </div>
+    </section>
+    <section class="rounded-md border border-dark-outline-variant bg-dark-surface-container p-5">
+      <h2 class="font-headline text-xl text-warm-white">Your booking page</h2>
+      <a class="mt-2 block break-all text-gold-soft underline" href="${escapeHtml(bookingLink.href)}">${escapeHtml(bookingLink.href)}</a>
+      <form id="profile-form" class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="text-sm text-dark-on-surface-variant">Business name<input id="profile-name" required maxlength="100" value="${escapeHtml(barber.displayName)}" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <label class="text-sm text-dark-on-surface-variant">Preferred cancellation contact<select id="profile-contact-preference" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white">
+          <option value="phone" ${barber.contactPreference !== 'email' ? 'selected' : ''}>Phone</option>
+          <option value="email" ${barber.contactPreference === 'email' ? 'selected' : ''}>Email</option>
+        </select></label>
+        <label class="text-sm text-dark-on-surface-variant">Phone<input id="profile-phone" type="tel" maxlength="30" value="${escapeHtml(barber.contactPhone || '')}" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <label class="text-sm text-dark-on-surface-variant">Email<input id="profile-email" type="email" maxlength="254" value="${escapeHtml(barber.contactEmail || '')}" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <label class="text-sm text-dark-on-surface-variant">Cancellation refund percentage<input id="profile-refund" type="number" min="0" max="100" step="1" required value="${Number(barber.refundPercent)}" class="mt-1 w-full rounded border-dark-outline-variant bg-dark-surface-container-lowest text-warm-white"></label>
+        <p class="self-end text-sm text-dark-on-surface-variant">The percentage applies to the discounted service and tip only; included fees are not refunded.</p>
+        <button class="justify-self-start rounded bg-dark-secondary px-4 py-2 font-medium text-dark-on-secondary hover:bg-gold">Save business details</button>
+      </form>
+      <p id="profile-feedback" class="mt-3 text-sm" role="status"></p>
+    </section>` : ''}
     <section class="rounded-md border border-amber-700 bg-dark-surface-container p-5">
       <h2 class="font-headline text-xl text-warm-white">Temporary test55% free booking</h2>
       <p class="mt-2 text-sm text-dark-on-surface-variant">While enabled, anyone who enters this code can book for free. Turn it off as soon as the demo is over.</p>
@@ -624,6 +718,26 @@ function renderSettings() {
       <h3 class="mt-6 font-medium text-warm-white">Your promo codes</h3>
       <ul class="mt-2">${promos || renderEmpty('No promo codes created yet.')}</ul>
     </section>`;
+  document.getElementById('connect-new')?.addEventListener('click', () => beginStripeConnection('startStripeOnboarding'));
+  document.getElementById('connect-existing')?.addEventListener('click', () => beginStripeConnection('startExistingStripe'));
+  document.getElementById('connect-refresh')?.addEventListener('click', refreshStripeStatus);
+  document.getElementById('profile-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const feedback = document.getElementById('profile-feedback');
+    try {
+      await runAction('updateProfile', {
+        displayName: document.getElementById('profile-name').value,
+        contactPreference: document.getElementById('profile-contact-preference').value,
+        contactPhone: document.getElementById('profile-phone').value,
+        contactEmail: document.getElementById('profile-email').value,
+        refundPercent: Number(document.getElementById('profile-refund').value),
+      });
+      await loadPage();
+    } catch (error) {
+      feedback.textContent = error instanceof Error ? error.message : 'Could not save your business details.';
+      feedback.className = 'mt-3 text-sm text-red-300';
+    }
+  });
   const toggle = document.getElementById('test55-toggle');
   toggle.addEventListener('change', async () => {
     const feedback = document.getElementById('test55-feedback');
@@ -705,6 +819,49 @@ async function runAction(action, payload = {}) {
   return await managerRequest({ action, payload });
 }
 
+function showStripeStatus(message, error = false) {
+  stripeStatusMessage = message;
+  const feedback = document.getElementById('connect-feedback');
+  if (feedback) {
+    feedback.textContent = message;
+    feedback.className = `mt-3 text-sm ${error ? 'text-red-300' : 'text-dark-on-surface-variant'}`;
+  }
+}
+
+async function beginStripeConnection(action) {
+  const buttons = main.querySelectorAll('#connect-new, #connect-existing, #connect-refresh');
+  buttons.forEach((button) => { button.disabled = true; });
+  showStripeStatus('Opening secure Stripe onboarding…');
+  try {
+    const result = await runAction(action);
+    const url = new URL(result.url);
+    if (url.protocol !== 'https:' || (url.hostname !== 'stripe.com' && !url.hostname.endsWith('.stripe.com'))) {
+      throw new Error('Stripe returned an invalid onboarding link.');
+    }
+    window.location.assign(url.href);
+  } catch (error) {
+    console.error('Could not start Stripe onboarding.', error);
+    showStripeStatus(error instanceof Error ? error.message : 'Could not start Stripe onboarding.', true);
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+async function refreshStripeStatus() {
+  showStripeStatus('Checking Stripe account status…');
+  try {
+    const status = await runAction('refreshStripeStatus');
+    const mode = status.livemode ? 'live' : 'test';
+    showStripeStatus(!status.connected
+      ? `No ${mode} Stripe account is connected.`
+      : status.ready
+        ? `Your ${mode} Stripe account is ready to receive transfers and payouts.`
+        : `Your ${mode} Stripe account is not ready. Continue Stripe onboarding or check its requirements.`);
+  } catch (error) {
+    console.error('Could not check Stripe account status.', error);
+    showStripeStatus(error instanceof Error ? error.message : 'Could not check Stripe status.', true);
+  }
+}
+
 function reportError(error) {
   console.error('Dashboard action failed.', error);
   const existing = main.querySelector('[role="alert"]');
@@ -730,16 +887,23 @@ async function loadPage() {
   const result = await managerRequest({ action: 'dashboardData', payload: {} });
   data = {
     appointments: (result.appointments || []).filter((appointment) =>
-      ['confirmed', 'completed', 'canceled'].includes(bookingStatus(appointment))
+      ['confirmed', 'completed', 'canceled', 'cancellation_pending'].includes(bookingStatus(appointment)) ||
+      appointment.PaymentStatus === 'paid_needs_review'
     ),
     services: result.services || [],
     promos: result.promos || [],
+    refunds: result.refunds || [],
     dayOffDates: (result.dayOffDates || []).map((dayOff) => dayOff.day),
     test55Enabled: result.test55Enabled === true,
+    barber: result.barber,
     pendingPayments: (result.appointments || []).filter((appointment) =>
       appointment.PaymentStatus === 'pending'
     ).length,
   };
+  if (result.barber?.isNew && page !== 'settings.html') {
+    window.location.assign('/barber/settings.html?connect=start');
+    return;
+  }
   renderPage();
   main.style.visibility = 'visible';
 }
@@ -754,6 +918,24 @@ async function initialize() {
       return;
     }
     await loadPage();
+    if (page === 'settings.html') {
+      const callback = sessionStorage.getItem('wiz-connect-callback');
+      if (callback) {
+        sessionStorage.removeItem('wiz-connect-callback');
+        try {
+          const { code, state } = JSON.parse(callback);
+          await runAction('finishExistingStripe', { code, state });
+          await refreshStripeStatus();
+        } catch (error) {
+          console.error('Could not finish connecting the Stripe account.', error);
+          showStripeStatus(error instanceof Error ? error.message : 'Could not connect Stripe.', true);
+        }
+      } else if (connectReturn === 'refresh' || connectReturn === 'start') {
+        await beginStripeConnection('startStripeOnboarding');
+      } else if (connectReturn === 'return') {
+        await refreshStripeStatus();
+      }
+    }
     window.setInterval(async () => {
       const activeElement = document.activeElement;
       const editing = activeElement instanceof HTMLInputElement ||

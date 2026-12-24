@@ -1,4 +1,6 @@
-export {};
+import { checkoutAmounts } from "../_shared/pricing.mjs";
+import { stripeAccountReady, stripeAppOrigin, stripeLivemode, stripeRequest } from "../_shared/stripe.ts";
+import { checkoutEventPayload } from "../_shared/reconciliation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,12 +71,6 @@ function validEmail(value: string) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-function calculateProcessingFeeCents(amountCents: number) {
-  if (amountCents === 0) return 0;
-  const grossedUpAmountCents = Math.round((amountCents + 30) / 0.971);
-  return grossedUpAmountCents - amountCents;
-}
-
 async function jsonOrError(response: Response, description: string) {
   const text = await response.text();
   let result: unknown = null;
@@ -118,12 +114,13 @@ Deno.serve(async (request) => {
 
   const input = body as JsonRecord;
   const action = typeof input.action === "string" ? input.action : "create";
-  if (!["quote", "create", "expire"].includes(action)) {
+  if (!["quote", "create", "create-free", "expire", "status"].includes(action)) {
     return respond({ error: "Unknown checkout action." }, 400);
   }
   const booking = typeof input.booking === "object" && input.booking !== null &&
     !Array.isArray(input.booking) ? input.booking as JsonRecord : {};
   const serviceId = typeof input.serviceId === "string" ? input.serviceId : "";
+  const barberSlug = input.barberSlug === undefined ? "wiz" : stringValue(input.barberSlug, 100);
   const promoCode = stringValue(input.promoCode, 32).toUpperCase();
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -148,11 +145,15 @@ Deno.serve(async (request) => {
   }
 
   try {
-    if (action === "expire") {
+    if (action === "expire" || action === "status") {
       const sessionId = stringValue(input.sessionId, 255);
       const stripeSecret = Deno.env.get("STRIPE_SECRET_KEY");
       if (!stripeSecret || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
         return respond({ error: "A valid Stripe Checkout session is required." }, 400);
+      }
+      const livemode = stripeLivemode(stripeSecret);
+      if (!sessionId.startsWith(livemode ? "cs_live_" : "cs_test_")) {
+        return respond({ error: "This checkout session belongs to a different Stripe mode." }, 400);
       }
       const sessionResponse = await fetch(
         `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
@@ -173,14 +174,17 @@ Deno.serve(async (request) => {
 
       const appointmentPath = `Appointments?BookingId=eq.${encodeURIComponent(bookingId)}&BookingStatus=eq.checkout_pending`;
       if (session.status === "complete" && session.payment_status === "paid") {
-        await rest(appointmentPath, "PATCH", {
-          BookingStatus: "confirmed",
-          PaymentStatus: "paid",
-          StripeSessionId: sessionId,
-          StripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : null,
-        });
-        return respond({ paid: true });
+        const eventPayload = await checkoutEventPayload(stripeSecret, sessionId, livemode, session);
+        await rest("rpc/apply_checkout_event", "POST", eventPayload);
+        const rows = await rest(`Appointments?BookingId=eq.${encodeURIComponent(bookingId)}&select=PaymentStatus,BookingStatus`);
+        const appointment = Array.isArray(rows) ? rows[0] : undefined;
+        if (typeof appointment?.PaymentStatus !== "string" || typeof appointment?.BookingStatus !== "string") {
+          throw new Error("The confirmed booking could not be loaded.");
+        }
+        return respond({ paid: true, needsReview: appointment.PaymentStatus !== "paid" ||
+          !["confirmed", "completed"].includes(appointment.BookingStatus) });
       }
+      if (action === "status") return respond({ paid: false, status: session.status });
       if (session.status === "open") {
         const expireResponse = await fetch(
           `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}/expire`,
@@ -193,7 +197,7 @@ Deno.serve(async (request) => {
       } else if (session.status !== "expired") {
         return respond({ error: "This checkout session cannot be canceled." }, 409);
       }
-      await rest(appointmentPath, "DELETE");
+      await rest(appointmentPath, "PATCH", { BookingStatus: "failed", PaymentStatus: "failed" });
       return respond({ expired: true });
     }
 
@@ -204,18 +208,28 @@ Deno.serve(async (request) => {
     const serviceRows = await rest(`services?id=eq.${encodeURIComponent(serviceId)}&is_visible=eq.true&is_published=eq.true&select=*`);
     const service = Array.isArray(serviceRows) ? serviceRows[0] as JsonRecord | undefined : undefined;
     if (!service) return respond({ error: "That service is no longer available. Please choose another." }, 400);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(barberSlug) ||
+        typeof service.barber_id !== "string") {
+      return respond({ error: "The barber or service could not be found." }, 400);
+    }
+    const barberRows = await rest(
+      `barbers?id=eq.${encodeURIComponent(service.barber_id)}&slug=eq.${encodeURIComponent(barberSlug)}&select=id,slug,display_name,contact_phone,contact_email,contact_preference`,
+    );
+    const barber = Array.isArray(barberRows) ? barberRows[0] as JsonRecord | undefined : undefined;
+    if (!barber) return respond({ error: "The barber or service could not be found." }, 400);
+    const barberFilter = `barber_id=eq.${encodeURIComponent(service.barber_id)}`;
 
     let percentOff = 0;
     let normalizedCode = "";
     if (promoCode) {
       if (promoCode === "TEST55%") {
-        const settingsRows = await rest("booking_settings?select=test55_enabled&id=eq.true");
+        const settingsRows = await rest(`booking_settings?${barberFilter}&select=test55_enabled`);
         const enabled = Array.isArray(settingsRows) && settingsRows[0]?.test55_enabled === true;
         if (!enabled) return respond({ error: "The test booking code is currently disabled." }, 400);
         normalizedCode = "test55%";
         percentOff = 100;
       } else {
-        const promoRows = await rest(`promo_codes?select=code,percent_off,is_active&code=eq.${encodeURIComponent(promoCode)}&is_active=eq.true`);
+        const promoRows = await rest(`promo_codes?${barberFilter}&select=code,percent_off,is_active&code=eq.${encodeURIComponent(promoCode)}&is_active=eq.true`);
         const promo = Array.isArray(promoRows) ? promoRows[0] as JsonRecord | undefined : undefined;
         if (!promo || typeof promo.percent_off !== "number") {
           return respond({ error: "That promo code is invalid or inactive." }, 400);
@@ -237,10 +251,8 @@ Deno.serve(async (request) => {
         tipCents < 0 || tipCents > stripeMaximumCents) {
       return respond({ error: "Enter a valid tip amount." }, 400);
     }
-    const finalPrice = Math.round(basePrice * (100 - percentOff) / 100);
-    const amountBeforeProcessingFeeCents = finalPrice + tipCents;
-    const processingFeeCents = calculateProcessingFeeCents(amountBeforeProcessingFeeCents);
-    const totalCents = amountBeforeProcessingFeeCents + processingFeeCents;
+    const { priceCents, discountCents, discountedBaseCents, platformFeeCents, processingFeeCents, finalPriceCents, totalCents } =
+      checkoutAmounts(basePrice, percentOff, tipCents);
     if (!Number.isSafeInteger(totalCents) || totalCents > stripeMaximumCents) {
       return respond({ error: "The checkout total exceeds Stripe's maximum amount." }, 400);
     }
@@ -249,16 +261,34 @@ Deno.serve(async (request) => {
     }
 
     if (action === "quote") {
+      const contactMethod = barber.contact_preference;
+      const contactValue = contactMethod === "phone" ? barber.contact_phone
+        : contactMethod === "email" ? barber.contact_email : null;
       return respond({
         title: service.title,
-        priceCents: basePrice,
+        priceCents,
         discountPercent: percentOff,
-        discountCents: basePrice - finalPrice,
+        discountCents,
         tipCents,
         processingFeeCents,
         totalCents,
         promoCode: normalizedCode,
+        barberName: barber.display_name,
+        supportsExplicitFreeConfirmation: true,
+        cancellationContact: typeof contactValue === "string" && contactValue
+          ? { method: contactMethod, value: contactValue }
+          : null,
       });
+    }
+    if (action === "create-free" && totalCents !== 0) {
+      return respond({ error: "This booking is no longer free. Refresh the quote before continuing." }, 409);
+    }
+    if (action === "create" && totalCents === 0) {
+      return respond({ error: "Confirm the free appointment using the booking button." }, 409);
+    }
+    if (action === "create" && input.quotedTotalCents !== undefined &&
+        input.quotedTotalCents !== totalCents) {
+      return respond({ error: "The price has changed. Refresh the quote before continuing." }, 409);
     }
 
     const name = stringValue(booking.name, 120);
@@ -286,14 +316,50 @@ Deno.serve(async (request) => {
     }
 
     const dayOffRows = await rest(
-      `barber_days_off?select=day&day=eq.${encodeURIComponent(date)}`,
+      `barber_days_off?${barberFilter}&select=day&day=eq.${encodeURIComponent(date)}`,
     );
     if (Array.isArray(dayOffRows) && dayOffRows.length > 0) {
       return respond({ error: "The barber is unavailable on that date. Choose another day." }, 409);
     }
 
+    let stripeSecret = "";
+    let appBaseUrl = "";
+    let livemode: boolean | null = null;
+    let connectedAccountId: string | null = null;
+    if (totalCents > 0) {
+      stripeSecret = Deno.env.get("STRIPE_SECRET_KEY") || "";
+      appBaseUrl = Deno.env.get("APP_BASE_URL") || "";
+      if (!stripeSecret || !appBaseUrl) {
+        console.error("Checkout function is missing Stripe or APP_BASE_URL configuration.");
+        return respond({ error: "Secure payment is not configured yet." }, 503);
+      }
+      livemode = stripeLivemode(stripeSecret);
+      const origin = stripeAppOrigin(appBaseUrl, livemode);
+      if (!origin) {
+        console.error("Checkout function has an invalid application origin.");
+        return respond({ error: "Secure payment is not configured with a valid application origin." }, 503);
+      }
+      appBaseUrl = origin;
+      const accounts = await rest(
+        `barber_stripe_accounts?${barberFilter}&livemode=eq.${livemode}&select=stripe_account_id`,
+      );
+      const account = Array.isArray(accounts) ? accounts[0] as JsonRecord | undefined : undefined;
+      if (account && typeof account.stripe_account_id === "string" &&
+          /^acct_[A-Za-z0-9]+$/.test(account.stripe_account_id)) {
+        const stripeAccount = await stripeRequest(stripeSecret, `accounts/${encodeURIComponent(account.stripe_account_id)}`);
+        if (!stripeAccountReady(stripeAccount)) {
+          return respond({ error: "This artist has not completed Stripe onboarding. Please contact the artist." }, 409);
+        }
+        connectedAccountId = account.stripe_account_id;
+      } else if (account || livemode || service.barber_id !== "00000000-0000-4000-8000-000000000001" ||
+          Deno.env.get("ALLOW_LEGACY_SANDBOX_CHECKOUT") !== "true") {
+        return respond({ error: "This artist has not connected Stripe yet. Please contact the artist." }, 409);
+      }
+    }
+
     const appointmentRecord: JsonRecord = {
       Name: name,
+      BarberId: service.barber_id,
       Phone: phone,
       Email: email || null,
       Service: String(service.title),
@@ -301,11 +367,15 @@ Deno.serve(async (request) => {
       Time: postgresTime,
       ServiceId: service.id,
       ServiceDurationMinutes: durationMinutes,
-      PriceCents: finalPrice,
+      PriceCents: discountedBaseCents,
       OriginalPriceCents: basePrice,
       TipCents: tipCents,
       ProcessingFeeCents: processingFeeCents,
       CheckoutTotalCents: totalCents,
+      StripeLivemode: livemode,
+      StripeConnectedAccountId: connectedAccountId,
+      BarberTransferCents: connectedAccountId ? discountedBaseCents + tipCents : null,
+      PlatformFeeCents: platformFeeCents,
       DiscountCode: normalizedCode || null,
       DiscountPercent: percentOff || null,
       PaymentStatus: totalCents === 0 ? "free" : "pending",
@@ -326,14 +396,6 @@ Deno.serve(async (request) => {
       return respond({ success: true, freeBooking: true, bookingId }, 201);
     }
 
-    const stripeSecret = Deno.env.get("STRIPE_SECRET_KEY");
-    const appBaseUrl = Deno.env.get("APP_BASE_URL");
-    if (!stripeSecret || !appBaseUrl) {
-      await rest(`Appointments?BookingId=eq.${encodeURIComponent(bookingId)}`, "DELETE");
-      console.error("Checkout function is missing Stripe or APP_BASE_URL configuration.");
-      return respond({ error: "Secure payment is not configured yet." }, 503);
-    }
-
     const baseUrl = appBaseUrl.replace(/\/+$/, "");
     const params = new URLSearchParams({
       mode: "payment",
@@ -342,7 +404,7 @@ Deno.serve(async (request) => {
       billing_address_collection: "auto",
       "phone_number_collection[enabled]": "false",
       "automatic_tax[enabled]": "false",
-      return_url: `${baseUrl}/customer/checkout.html?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      return_url: `${baseUrl}/customer/checkout.html?payment=success&barber=${encodeURIComponent(barberSlug)}&session_id={CHECKOUT_SESSION_ID}`,
       client_reference_id: bookingId,
       expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
       "metadata[booking_id]": bookingId,
@@ -350,15 +412,21 @@ Deno.serve(async (request) => {
       "metadata[tip_cents]": String(tipCents),
       "metadata[processing_fee_cents]": String(processingFeeCents),
       "metadata[checkout_total_cents]": String(totalCents),
+      "metadata[barber_id]": String(service.barber_id),
+      "payment_intent_data[metadata][booking_id]": bookingId,
+      "payment_intent_data[metadata][barber_id]": String(service.barber_id),
     });
+    if (connectedAccountId) {
+      params.set("payment_intent_data[transfer_data][destination]", connectedAccountId);
+      params.set("payment_intent_data[transfer_data][amount]", String(discountedBaseCents + tipCents));
+    }
     const integrationIdentifier = Deno.env.get("STRIPE_CHECKOUT_INTEGRATION_IDENTIFIER");
     if (integrationIdentifier) {
       params.set("integration_identifier", integrationIdentifier);
     }
     const lineItems = [
-      { name: String(service.title), amountCents: finalPrice },
+      { name: String(service.title), amountCents: finalPriceCents },
       { name: "Tip", amountCents: tipCents },
-      { name: "Card processing fee", amountCents: processingFeeCents },
     ].filter((lineItem) => lineItem.amountCents > 0);
     lineItems.forEach((lineItem, index) => {
       params.set(`line_items[${index}][quantity]`, "1");
@@ -376,6 +444,7 @@ Deno.serve(async (request) => {
           Authorization: `Bearer ${stripeSecret}`,
           "Content-Type": "application/x-www-form-urlencoded",
           "Stripe-Version": "2026-12-16.endive",
+          "Idempotency-Key": `checkout-${bookingId}`,
         },
         body: params,
       });
@@ -391,7 +460,7 @@ Deno.serve(async (request) => {
     });
     if (!stripeResponse.ok || !stripeSession || typeof stripeSession.id !== "string" ||
         typeof stripeSession.client_secret !== "string") {
-      console.error("Stripe Checkout session creation failed.", stripeResponse.status, stripeSession);
+      console.error("Stripe Checkout session creation failed.", stripeResponse.status);
       await rest(`Appointments?BookingId=eq.${encodeURIComponent(bookingId)}`, "DELETE");
       return respond({ error: "Could not start secure payment. Please try again." }, 502);
     }

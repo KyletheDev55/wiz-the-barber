@@ -1,4 +1,7 @@
 import { getSupabaseClient, escapeHtml, formatMoney } from './supabase-client.js';
+import { customerServicePriceCents } from '../supabase/functions/_shared/pricing.mjs';
+import { releaseCanceledSession } from './checkout-api.js';
+import { resolveBarber } from './barber-context.js';
 
 const serviceList = document.getElementById('service-list');
 const dateList = document.getElementById('date-list');
@@ -16,6 +19,8 @@ const availableTimes = ['10:30 AM', '12:00 PM', '1:30 PM', '3:00 PM', '4:30 PM',
 let selectedService = null;
 let selectedDate = null;
 let selectedTime = null;
+let availabilityRequestId = 0;
+let barber;
 
 if (continueButton) {
   const replacement = continueButton.cloneNode(true);
@@ -74,10 +79,10 @@ function updateSummary() {
   if (selectedService) {
     summary.service.textContent = selectedService.title;
     summary.duration.textContent = durationLabel(selectedService.duration_minutes);
-    summary.price.textContent = formatMoney(selectedService.price_cents);
+    summary.price.textContent = formatMoney(customerServicePriceCents(selectedService.price_cents));
   }
-  if (selectedDate) summary.date.textContent = selectedDate.label;
-  if (selectedTime) summary.time.textContent = selectedTime;
+  summary.date.textContent = selectedDate?.label || '—';
+  summary.time.textContent = selectedTime || '—';
 }
 
 function renderDates() {
@@ -106,27 +111,59 @@ function renderDates() {
     </button>`).join('');
 }
 
-function renderTimeOptions() {
-  if (!selectedDate) {
-    timeList.innerHTML = '<p class="col-span-full text-sm text-light-on-surface-variant">No available dates in the booking window. Please contact the studio.</p>';
-    selectedTime = null;
-    return;
-  }
-  const now = losAngelesNow();
-  const times = selectedDate?.value === now.date
-    ? availableTimes.filter((time) => timeAsMinutes(time) > now.minutes)
-    : availableTimes;
+function renderTimeOptions(times) {
   if (!times.length) {
-    timeList.innerHTML = '<p class="col-span-full text-sm text-light-on-surface-variant">No more time slots are available today. Choose another date.</p>';
+    timeList.innerHTML = '<p class="col-span-full text-sm text-light-on-surface-variant">No available times for this service on this date. Choose another date or service.</p>';
     selectedTime = null;
     return;
   }
+
   if (!times.includes(selectedTime)) selectedTime = times[0];
-  timeList.innerHTML = times.map((time, index) => `
+  timeList.innerHTML = times.map((time) => `
     <button type="button" data-time="${time}"
       class="time-option ${time === selectedTime ? 'selected border-2 border-light-secondary bg-light-secondary-container text-light-on-secondary-container' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface'} rounded-full py-2.5 px-3 font-mono text-mono-sm tabular-nums">
       ${time}
     </button>`).join('');
+}
+
+async function loadAvailability() {
+  const requestId = ++availabilityRequestId;
+  continueButton.disabled = true;
+  if (feedback?.classList.contains('text-light-error')) feedback.hidden = true;
+  if (!selectedDate || !selectedService) {
+    selectedTime = null;
+    timeList.innerHTML = '<p class="col-span-full text-sm text-light-on-surface-variant">No available dates or services. Please contact the studio.</p>';
+    updateSummary();
+    return false;
+  }
+  timeList.innerHTML = '<p class="col-span-full text-sm text-light-on-surface-variant">Checking available times…</p>';
+  try {
+    const { data: slots, error } = await getSupabaseClient().rpc('available_booking_times', {
+      appointment_date: selectedDate.value,
+      service_id: selectedService.id,
+    });
+    if (requestId !== availabilityRequestId) return false;
+    if (error) throw error;
+    if (!Array.isArray(slots) || slots.some((slot) => !availableTimes.includes(slot.slot))) {
+      throw new Error('The booking service returned invalid availability.');
+    }
+    const now = losAngelesNow();
+    const available = new Set(slots.map((slot) => slot.slot));
+    const times = availableTimes.filter((time) => available.has(time) &&
+      (selectedDate.value !== now.date || timeAsMinutes(time) > now.minutes));
+    renderTimeOptions(times);
+    updateSummary();
+    continueButton.disabled = !selectedTime;
+    return true;
+  } catch (error) {
+    if (requestId !== availabilityRequestId) return false;
+    console.error('Could not load appointment availability.', error);
+    selectedTime = null;
+    timeList.innerHTML = '<p class="col-span-full text-sm text-light-error" role="alert">Could not load available times. Please refresh and try again.</p>';
+    updateSummary();
+    showFeedback('Could not load available times. Please refresh and try again.');
+    return false;
+  }
 }
 timeList.addEventListener('click', (event) => {
   const button = event.target.closest('.time-option');
@@ -156,7 +193,7 @@ function renderServices(services) {
       class="service-option ${isSelected ? 'selected border-2 border-light-secondary bg-light-secondary-container' : 'border border-light-outline-variant bg-light-surface-container-lowest'} text-left rounded-md p-gutter-md flex flex-col gap-gutter-xs">
       <span class="flex items-center justify-between gap-gutter-sm w-full">
         <span class="font-body text-title-md">${escapeHtml(service.title)}</span>
-        <span class="font-mono text-mono-md tabular-nums">${formatMoney(service.price_cents)}</span>
+        <span class="font-mono text-mono-md tabular-nums">${formatMoney(customerServicePriceCents(service.price_cents))}</span>
       </span>
       <span class="font-body text-body-md">${durationLabel(service.duration_minutes)} · ${escapeHtml(service.description)}</span>
     </button>`;
@@ -171,6 +208,7 @@ function renderServices(services) {
       ['border', 'border-light-outline-variant', 'bg-light-surface-container-lowest']);
     selectedService = services.find((service) => service.id === button.dataset.serviceId) || null;
     updateSummary();
+    loadAvailability();
   });
 }
 
@@ -181,41 +219,67 @@ dateList.addEventListener('click', (event) => {
     ['selected', 'border-2', 'border-light-secondary', 'bg-light-secondary-container'],
     ['border', 'border-light-outline-variant', 'bg-light-surface-container-lowest']);
   selectedDate = { value: button.dataset.dateValue, label: button.dataset.dateLabel };
-  renderTimeOptions();
   updateSummary();
+  loadAvailability();
 });
 
 async function loadServices() {
   const client = getSupabaseClient();
+  let servicesQuery = client
+    .from('services')
+    .select('id,title,description,duration_minutes,price_cents')
+    .eq('is_visible', true)
+    .eq('is_published', true)
+    .order('title');
+  let daysOffQuery = client.from('barber_days_off').select('day');
+  if (barber.id) {
+    servicesQuery = servicesQuery.eq('barber_id', barber.id);
+    daysOffQuery = daysOffQuery.eq('barber_id', barber.id);
+  }
   const [servicesResult, daysOffResult] = await Promise.all([
-    client
-      .from('services')
-      .select('id,title,description,duration_minutes,price_cents')
-      .eq('is_visible', true)
-      .eq('is_published', true)
-      .order('title'),
-    client.from('barber_days_off').select('day'),
+    servicesQuery,
+    daysOffQuery,
   ]);
   if (servicesResult.error) throw servicesResult.error;
   if (daysOffResult.error) throw daysOffResult.error;
   daysOff = new Set((daysOffResult.data || []).map((dayOff) => dayOff.day));
   renderDates();
-  renderTimeOptions();
   renderServices(servicesResult.data || []);
+  await loadAvailability();
 }
 
 let daysOff = new Set();
-renderDates();
-renderTimeOptions();
+continueButton.disabled = true;
 
 try {
+  barber = await resolveBarber();
+  document.getElementById('booking-heading').textContent = `Book with ${barber.display_name}`;
+  document.getElementById('summary-barber').textContent = barber.display_name;
+  if (barber.slug !== 'wiz') {
+    document.title = `Book with ${barber.display_name}`;
+    document.getElementById('booking-introduction').textContent = `Reserve an appointment with ${barber.display_name}.`;
+    document.querySelector('header').hidden = true;
+    document.querySelector('footer').hidden = true;
+  }
+  if (sessionStorage.getItem('wiz-barber-checkout-session')) {
+    const previous = await releaseCanceledSession();
+    if (!previous.released && !previous.paid) {
+      throw new Error('Could not release the previous unpaid checkout session. Please refresh and try again.');
+    }
+    if (previous.paid) {
+      sessionStorage.removeItem('wiz-barber-pending-booking');
+      showFeedback(previous.needsReview
+        ? 'Your previous payment needs review. Contact the artist before booking again.'
+        : 'Your previous payment was received. Select a service and time to make another booking.', previous.needsReview);
+    }
+  }
   await loadServices();
   updateSummary();
   document.getElementById('book-form').style.visibility = 'visible';
 } catch (error) {
   console.error('Could not load bookable services.', error);
   renderDates();
-  renderTimeOptions();
+  timeList.innerHTML = '<p class="col-span-full text-sm text-light-error" role="alert">Availability is unavailable. Please refresh and try again.</p>';
   summary.service.textContent = 'Services unavailable';
   summary.duration.textContent = '—';
   summary.price.textContent = '—';
@@ -224,7 +288,7 @@ try {
   document.getElementById('book-form').style.visibility = 'visible';
 }
 
-continueButton?.addEventListener('click', (event) => {
+continueButton?.addEventListener('click', async (event) => {
   event.preventDefault();
   const name = document.getElementById('guest-name');
   const phone = document.getElementById('guest-phone');
@@ -235,9 +299,17 @@ continueButton?.addEventListener('click', (event) => {
     return;
   }
 
+  const requestedTime = selectedTime;
+  if (!await loadAvailability()) return;
+  if (selectedTime !== requestedTime) {
+    showFeedback('That time is no longer available. Please choose another time.');
+    return;
+  }
   const booking = {
     serviceId: selectedService.id,
+    barberSlug: barber.slug,
     serviceTitle: selectedService.title,
+    servicePriceCents: customerServicePriceCents(selectedService.price_cents),
     date: selectedDate.value,
     time: selectedTime,
     name: name.value.trim(),
@@ -246,7 +318,7 @@ continueButton?.addEventListener('click', (event) => {
   };
   try {
     sessionStorage.setItem('wiz-barber-pending-booking', JSON.stringify(booking));
-    window.location.assign('checkout.html');
+    window.location.assign(`checkout.html?barber=${encodeURIComponent(barber.slug)}`);
   } catch (error) {
     console.error('Could not save booking details for checkout.', error);
     showFeedback('Could not continue to checkout. Please try again.');
