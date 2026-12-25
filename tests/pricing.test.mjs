@@ -156,6 +156,7 @@ test('checkout quotes and Stripe line items use the displayed service price', as
   assert.equal(stripeBody.get('line_items[0][price_data][unit_amount]'), '2209');
   assert.equal(stripeBody.get('line_items[1][price_data][unit_amount]'), '500');
   assert.equal(stripeBody.has('line_items[2][price_data][unit_amount]'), false);
+  assert.equal(stripeBody.get('adaptive_pricing[enabled]'), 'false');
 
   const booking = { name: 'Test', phone: '5555555555', date, time: '10:30 AM' };
   const changedQuote = await request({

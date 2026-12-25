@@ -404,6 +404,7 @@ Deno.serve(async (request) => {
       billing_address_collection: "auto",
       "phone_number_collection[enabled]": "false",
       "automatic_tax[enabled]": "false",
+      "adaptive_pricing[enabled]": "false",
       return_url: `${baseUrl}/customer/checkout.html?payment=success&barber=${encodeURIComponent(barberSlug)}&session_id={CHECKOUT_SESSION_ID}`,
       client_reference_id: bookingId,
       expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
